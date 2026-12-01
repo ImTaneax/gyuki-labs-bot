@@ -1,0 +1,3 @@
+# Role panel rollout
+
+The four-category public panel is restored in source. It opens private preselected menus and acknowledges before any network calls. Native Channels & Roles remains a fallback. CI is not live deployment proof. Identify the existing single gateway host, back up database, deploy tested commit, then check interaction response and role assignment with a consenting non-staff test account. Do not start a second gateway. Keep the existing native panel until deployment. Inventory duplicate legacy bot messages, verify their author and marker, preserve unknown messages and existing member roles; remove only confirmed obsolete panels after successful live interaction checks. No Discord settings changed by this patch.
