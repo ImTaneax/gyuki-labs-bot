@@ -1,0 +1,21 @@
+entries:
+  - key: ram-limit
+    title: "World frame rate is RAM-bound"
+    status: "Investigating"
+    details: "The process holds 14-17 GB on a 16 GB machine and pages from the SSD while walking. 30 fps in the world is not reached yet."
+  - key: first-start-shaders
+    title: "Very slow first start without shader translation"
+    status: "Workaround"
+    details: "Run `victory.exe shaders \"<game folder>\"` once before playing."
+  - key: hdd-stutter
+    title: "Heavy stutter from a hard disk"
+    status: "By design"
+    details: "Put the game and the pagefile on an SSD."
+  - key: launcher-options
+    title: "Launchers that set their own options"
+    status: "Workaround"
+    details: "If `settings` is missing in the output or it says `Xbox Series X`, the launcher overrides the measured defaults. Remove its custom VICTORY_* options."
+  - key: ray-tracing
+    title: "Ray-tracing passes are off by default"
+    status: "By design"
+    details: "Ray-tracing work is left out by default on low-VRAM cards to keep memory in budget."

@@ -1,0 +1,31 @@
+embeds:
+  - title: "Welcome to Gyuki Labs"
+    color: primary
+    image: banner
+    description: |
+      **VIctory-RTX3050-4gb** is an open-source (GPL-3.0) fork of the VIctory compatibility layer, tuned and measured on a 4 GB VRAM / 16 GB RAM gaming laptop. You run it with **your own legally obtained copy** of the game: the project contains no game files.
+
+      **Gyuki Labs** is the community behind it: releases, support, benchmarks and development in one place.
+  - title: "What works today"
+    color: light
+    description: |
+      • Menus and loading screens: **30 fps**
+      • In the world, walking on foot: **7.0-8.3 fps median** on the reference laptop (RTX 3050 Laptop 4 GB, i5-12450H, 16 GB RAM)
+      • Launchers: `warm` / `preload` shader warm-up works
+    fields:
+      - name: "What does not work yet"
+        value: "30 fps in the world is **not** reached. RAM is the current limit (14-17 GB used on 16 GB machines). See <#known-issues>."
+  - title: "Your first five minutes"
+    color: steel
+    description: |
+      1. Read <#rules>.
+      2. Pick your GPU, VRAM, RAM and languages in **Channels & Roles** (top of the channel list) so you see the right channels.
+      3. New here? Start at <#installation-guide>.
+      4. Problem? Post in <#technical-support> or open a private ticket in <#create-ticket>.
+      5. Measured something? `/benchmark submit` — every result helps.
+  - title: "Independent project"
+    color: muted
+    description: "Gyuki Labs is an independent fan and developer community. It is **not** affiliated with, endorsed by or connected to Rockstar Games or Take-Two Interactive. All trademarks belong to their owners."
+buttons:
+  - {label: "GitHub", url: "https://github.com/ImTaneax/VIctory-RTX3050-4gb"}
+  - {label: "Latest release", url: "https://github.com/ImTaneax/VIctory-RTX3050-4gb/releases/latest"}

@@ -1,0 +1,19 @@
+# Copy to .github/workflows/discord-feed.yml in ImTaneax/VIctory-RTX3050-4gb
+# Secret: DISCORD_FEED_WEBHOOK (webhook of #github-feed).
+# Posts: newly opened issues, closed issues labelled `important`/`announce`, merged PRs labelled `announce`.
+name: Discord GitHub feed
+on:
+  issues: {types: [opened, closed]}
+  pull_request_target: {types: [closed]}   # read-only use of event data; no checkout of PR code
+permissions:
+  contents: read
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: .github/scripts, ref: "${{ github.event.repository.default_branch }}"}
+      - env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_FEED_WEBHOOK }}
+        run: python3 .github/scripts/discord_notify.py ${{ github.event_name == 'issues' && 'issue' || 'pr' }}

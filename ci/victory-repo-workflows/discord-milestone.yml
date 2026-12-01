@@ -1,0 +1,30 @@
+# Copy to .github/workflows/discord-milestone.yml. Manual only: a developer enters a
+# verified measurement (with its source) and it is posted to #development-progress.
+# Secret: DISCORD_PROGRESS_WEBHOOK.
+name: Discord verified milestone
+on:
+  workflow_dispatch:
+    inputs:
+      label: {description: "e.g. Median fps after RAM work", required: true}
+      fps: {description: "Measured median fps, e.g. 9.1", required: true}
+      scenario: {description: "e.g. walking downtown on foot", required: true}
+      hardware: {description: "e.g. RTX 3050 Laptop 4 GB, i5-12450H, 16 GB", required: true}
+      source: {description: "Where it is documented, e.g. bench/nightlog.md @ <commit>", required: true}
+permissions:
+  contents: read
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: .github/scripts}
+      - env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_PROGRESS_WEBHOOK }}
+          LABEL: ${{ inputs.label }}
+          FPS: ${{ inputs.fps }}
+          SCENARIO: ${{ inputs.scenario }}
+          HARDWARE: ${{ inputs.hardware }}
+          SOURCE: ${{ inputs.source }}
+        run: >
+          python3 .github/scripts/discord_notify.py milestone --label "$LABEL" --fps "$FPS"
+          --scenario "$SCENARIO" --hardware "$HARDWARE" --source "$SOURCE"

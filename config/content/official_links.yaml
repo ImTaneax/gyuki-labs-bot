@@ -1,0 +1,16 @@
+embeds:
+  - title: "Official links"
+    color: light
+    description: |
+      These are the **only** official places. Anything else — especially download sites, “mirrors” or DMs offering builds — is not from us.
+
+      • Discord invite (permanent): https://discord.gg/Yzxr2bhp4z
+      • Project repository: https://github.com/ImTaneax/VIctory-RTX3050-4gb
+      • Releases (the only download source): https://github.com/ImTaneax/VIctory-RTX3050-4gb/releases
+      • Issues: https://github.com/ImTaneax/VIctory-RTX3050-4gb/issues
+      • Upstream VIctory: https://github.com/Marvisak/VIctory
+
+      Every release lists the SHA-256 of `victory.exe`. The first lines of its output print the same hash — compare them.
+  - title: "Staff will never…"
+    color: warning
+    description: "…DM you first about prizes, ask for your password, 2FA codes or payment, or send you a download link in DMs."

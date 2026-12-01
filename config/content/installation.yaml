@@ -1,0 +1,23 @@
+embeds:
+  - title: "Installation guide"
+    color: light
+    description: |
+      **You need your own legally obtained copy of the game.** Nothing of the game is provided here.
+
+      **1. Download** `victory.exe` from the [latest release](https://github.com/ImTaneax/VIctory-RTX3050-4gb/releases/latest) — the only official source. Compare its SHA-256 with the release page.
+
+      **2. Use a launcher** that accepts a VIctory build (for example XSEmu as a runner or the FurrVI launcher with this repository as a custom build), or put it next to your existing VIctory build.
+
+      **3. Translate the shaders once** (or the first start runs at 1-2 fps for many minutes):
+      ```
+      $env:VICTORY_HOST_WAVE = "32"   # NVIDIA cards
+      victory.exe shaders "C:\Games\<game folder>"
+      ```
+      Give it the **folder**, not the .exe.
+
+      **4. Check the output**: `settings … of the measured defaults applied` and `console Xbox Series S`.
+
+      **5. Play.** Keep the game and pagefile on an SSD and close other programs.
+    fields:
+      - name: "Still stuck?"
+        value: "Check <#troubleshooting>, then post in <#technical-support> with the template."

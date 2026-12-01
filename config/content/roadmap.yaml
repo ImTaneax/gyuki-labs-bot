@@ -1,0 +1,19 @@
+embeds:
+  - title: "Roadmap — Road to 30 FPS"
+    color: steel
+    description: |
+      What we work on, in order of priority. **No dates are promised.** Results are posted only after they are measured.
+
+      **Now**
+      • Reduce RAM pressure in the world (the current limit on 16 GB machines)
+      • Lower CPU time in submission and descriptor refresh
+
+      **Next**
+      • Stable 30 fps actually rendered (no frame generation counted)
+      • Correct textures and materials everywhere
+
+      **Later**
+      • Broader hardware verification with community benchmark data
+    fields:
+      - name: "Where the numbers come from"
+        value: "bench/nightlog.md in the project repository — every run, including what did not help."

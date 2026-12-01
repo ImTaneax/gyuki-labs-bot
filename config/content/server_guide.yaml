@@ -1,0 +1,19 @@
+embeds:
+  - title: "Server Guide"
+    color: light
+    fields:
+      - {name: "📦 START HERE", value: "Welcome, rules, announcements, roles and official links."}
+      - {name: "🛠️ VICTORY PROJECT", value: "Releases (automatic from GitHub), changelog, Road to 30 FPS progress, roadmap, FAQ, known issues."}
+      - {name: "💬 COMMUNITY", value: "Chat, screenshots, clips, memes, suggestions and polls. ⭐ a great post — 5 stars puts it in the hall of fame."}
+      - {name: "🛟 SUPPORT CENTER", value: "Installation guide, troubleshooting, support forums, bug and crash reports, private tickets."}
+      - {name: "📈 PERFORMANCE LAB", value: "Benchmarks and hardware-specific testing. Use `/benchmark submit` and `/compatibility`."}
+      - {name: "💻 DEVELOPMENT", value: "Code discussion, upstream research, GitHub feed, contributions, feature requests."}
+      - {name: "🕹️ COMMUNITY ARCADE", value: "Optional: minigames, free virtual points, leaderboards and events. Pick “Fun extras” in Channels & Roles."}
+  - title: "Useful commands"
+    color: steel
+    description: |
+      `/help` all commands · `/latest` newest release · `/status` Road to 30 FPS
+      `/faq` answers · `/knownissues` · `/support` where to get help
+      `/bugreport` structured bug form · `/ticket` private ticket
+      `/benchmark submit` share a result · `/compatibility` results by GPU
+      `/profile` your level and badges

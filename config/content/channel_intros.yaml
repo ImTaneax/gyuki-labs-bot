@@ -1,0 +1,49 @@
+# One short "what is this channel for" message per channel (kept in sync, edited in place).
+# Channels with their own managed content (welcome, rules, faq, ...) are not listed here.
+announcements: {t: "Announcements", d: "Official Gyuki Labs news. Only staff post here.\nGet pinged: pick **Announcements** in `#choose-your-roles`."}
+releases: {t: "Releases", d: "New VIctory-RTX3050-4gb releases, posted automatically from GitHub.\nGet pinged: **Release Notifications** in `#choose-your-roles`. Download **only** from the GitHub release page."}
+changelog: {t: "Changelog", d: "What changed in each release. Short version: `/changelog`."}
+compatibility: {t: "Compatibility", d: "Hardware results from the community database.\n`/compatibility` for an overview · `/ask does it run on <GPU>?` · add yours with `/benchmark submit`.\nSelf-reported results are labelled as such."}
+general: {t: "General", d: "Main chat (English). Be kind, stay on topic-ish, no piracy. Help questions → `#technical-support`."}
+off-topic: {t: "Off-topic", d: "Anything that follows the rules. Keep it friendly."}
+memes: {t: "Memes", d: "Gaming & tech memes. No NSFW, hate, gore or real-world violence. Great ones end up in `#hall-of-fame` with 5 ⭐."}
+media: {t: "Media & news", d: "Videos, art and community news. The bot also posts headlines from PortWatch VI here (third-party news, leak reports are filtered out)."}
+hall-of-fame: {t: "Hall of Fame", d: "Posts that got 5 or more ⭐ reactions from other members. Posted automatically."}
+polls: {t: "Polls", d: "Community polls run by staff. Vote with the poll buttons."}
+english: {t: "English", d: "English chat for members with the **English** role."}
+german: {t: "Deutsch", d: "Deutschsprachiger Chat. Support-Fragen bitte trotzdem in `#technical-support` (Englisch hilft allen)."}
+create-ticket: {t: "Tickets", d: "Private help: choose a category in the panel below. Only you and the support team see the thread."}
+solved-problems: {t: "Solved problems", d: "Solutions confirmed by the team. Search here before opening a ticket."}
+low-end-testing: {t: "Low-end testing", d: "4 GB VRAM / 16 GB RAM and below — the hardware this fork is built for. Share results with `/benchmark submit` and say if frame generation was on."}
+nvidia-testing: {t: "NVIDIA testing", d: "For members with an NVIDIA role. Driver version + `/submit-log` summary make answers much faster."}
+amd-testing: {t: "AMD testing", d: "For members with the AMD Radeon role. AMD cards use the game's own upscaler; results are not verified yet — please share them."}
+intel-testing: {t: "Intel testing", d: "For members with the Intel Arc role. Intel GPUs are untested — every result helps."}
+ram-and-vram: {t: "RAM & VRAM", d: "Memory use, pagefile and VRAM budgets. Known: the process holds 14-17 GB on 16 GB machines; pagefile must be “System managed” on an SSD."}
+hardware-compatibility: {t: "Hardware compatibility", d: "“Does it run on X?” — try `/ask` and `/compatibility` first, then ask here with your full specs."}
+experimental-testing: {t: "Experimental testing", d: "Feedback on experimental builds. Testers write, everyone reads. Experimental builds may break — never treat them as releases."}
+graphics-settings: {t: "Graphics settings", d: "Settings, upscaling, frame generation. Remember: FPS with frame generation are not rendered FPS."}
+controller-and-keyboard: {t: "Controller & keyboard", d: "Input devices and key bindings."}
+dev-discussion: {t: "Dev discussion", d: "Technical discussion about the code. Link commits/lines, stay technical, credit other projects."}
+upstream-research: {t: "Upstream research", d: "Releases of other top projects and BuildWatch changes are posted here automatically. Always credit the original authors."}
+github-feed: {t: "GitHub feed", d: "Commits, issues and pull requests from the VIctory-RTX3050-4gb repository (automatic)."}
+experimental-builds: {t: "Experimental builds", d: "Experimental builds — **not releases**, may break. Get pinged: **Experimental Builds** role."}
+technical-documentation: {t: "Technical documentation", d: "Architecture and findings live in the repository: README, docs/architecture.md, docs/findings.md, bench/nightlog.md."}
+arcade-chat: {t: "Arcade", d: "Chat for arcade players. Commands: `/daily` `/balance` `/shop` `/trivia` `/tictactoe` `/connect4`."}
+minigames: {t: "Minigames", d: "`/trivia` · `/tictactoe @member` · `/connect4 @member` · `/coinflip` · `/dice`. Wins give free points."}
+virtual-economy: {t: "VIctory Points", d: "Free points for fun: `/daily`, `/balance`, `/shop`, `/buy`, `/leaderboard board:Points`.\nThey can't be bought, traded or cashed out and have no real value."}
+casino-games: {t: "Casino games", d: "`/blackjack` · `/roulette` · `/slots` — with free VIctory Points only.\nNo real money, no deposits, no prizes, no cash-out. Odds are fair and shown in each game. Play for fun, take breaks."}
+leaderboards: {t: "Leaderboards", d: "Weekly top members by level and points (every Sunday). Anytime: `/leaderboard`."}
+bot-commands: {t: "Bot commands", d: "Use bot commands here. No XP is given in this channel. Start with `/help`."}
+community-events: {t: "Community events", d: "Event chat. Schedule: the server's **Events** tab. Get pinged: **Event Notifications**."}
+giveaways: {t: "Giveaways", d: "Free giveaways run by staff only. Never pay to enter. Staff never DM you first about prizes. Get pinged: **Giveaways** role."}
+staff-chat: {t: "Staff chat", d: "Private staff coordination. Useful: `/botstatus`, `/cases`, `/moderation-stats`, `/ticket status`."}
+moderation: {t: "Moderation", d: "Appeals arrive here with **Overturn / Uphold** buttons. Decide fairly; explain in the thread if needed."}
+moderation-logs: {t: "Moderation log", d: "Every automatic and manual case (#number, rule, action, system). Do not delete."}
+security-alerts: {t: "Security alerts", d: "Raid detection, spam, new-account links, doxxing removals, AutoMod alerts. Buttons: **Ban** / **Remove timeout**."}
+ticket-logs: {t: "Ticket log", d: "Closed tickets (metadata only — conversations stay in their private threads)."}
+bot-status: {t: "Bot status", d: "Daily health report and command errors of the Gyuki Labs bot."}
+tester-applications: {t: "Tester applications", d: "`/tester` applications with **Approve / Decline**. Approval grants Beta Tester."}
+incident-reports: {t: "Incident reports", d: "Write down security incidents: what happened, when, impact, actions, follow-ups."}
+release-management: {t: "Release management", d: "Plan releases. Public announcement happens automatically when the GitHub release is published (not pre-releases)."}
+private-testing: {t: "Private testing", d: "Developers and Trusted Testers only. Nothing from here is public."}
+owner-panel: {t: "Owner panel", d: "Owner/Administrator only. Server setup notes: docs/SETUP.md in the community repository."}

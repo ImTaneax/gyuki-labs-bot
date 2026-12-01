@@ -1,0 +1,11 @@
+embeds:
+  - title: "Troubleshooting — confirmed fixes"
+    color: warning
+    fields:
+      - {name: "1-2 fps / black or frozen window on first start", value: "Shaders are being translated. Run `victory.exe shaders \"<game folder>\"` once."}
+      - {name: "White picture on a 4 GB card", value: "Series X profile or old build. Use the current release (Series S is the default)."}
+      - {name: "Missing heads or faces", value: "Missing shader-program index. Current releases build it on the first start; otherwise run the `shaders` command."}
+      - {name: "`memory WARNING` in the output", value: "Pagefile too small → set it to “System managed”."}
+      - {name: "Heavy stutter while moving", value: "Game or pagefile on a hard disk → move both to an SSD. Close browsers and other heavy programs."}
+      - {name: "`settings` line missing", value: "Your launcher overrides the defaults or starts an older victory.exe."}
+    footer: "Only fixes confirmed by the team are listed here."

@@ -1,0 +1,32 @@
+# Only confirmed answers. Each entry also feeds /faq (autocomplete by key).
+entries:
+  - key: what-is-victory
+    q: "What is VIctory-RTX3050-4gb?"
+    a: "A GPL-3.0 fork of the VIctory compatibility layer, tuned for NVIDIA cards with 4 GB VRAM and 16 GB RAM. It runs a console title natively on Windows from files you supply yourself."
+  - key: game-files
+    q: "Where do I get the game files?"
+    a: "From your own legally obtained copy. The project contains no game files and this server does not help with getting them any other way."
+  - key: requirements
+    q: "What do I need?"
+    a: "Windows 10/11 x64, an AVX2 CPU, a Direct3D 12 GPU with Shader Model 6.6 and mesh shader support, 16 GB RAM, and the game and pagefile on an SSD."
+  - key: first-start-slow
+    q: "The first start shows 1-2 fps or a black window. Is it broken?"
+    a: "Usually not. On the first start tens of thousands of shaders are translated. Run `victory.exe shaders \"<game folder>\"` once before playing (give it the folder, not the .exe). On the test laptop it takes about 3 minutes."
+  - key: which-build
+    q: "How do I check I'm running the right build?"
+    a: "The first lines of victory.exe's output show the version, the SHA-256 (compare it with the release page), `settings … of the measured defaults applied` and `console Xbox Series S`."
+  - key: white-picture
+    q: "I get a white picture on a 4 GB card."
+    a: "An older victory.exe or a launcher using its own options started the Series X profile, and DLSS ran out of memory. Use the current release; it defaults to the Series S profile."
+  - key: missing-heads
+    q: "Heads and faces are missing."
+    a: "The index of precompiled shader programs was missing. Current releases build it on the first start; on older builds run `victory.exe shaders \"<game folder>\"`."
+  - key: memory-warning
+    q: "What does `memory WARNING` mean?"
+    a: "Your pagefile is too small. Set it to “System managed” in Windows."
+  - key: amd-gtx
+    q: "Does it work on AMD or GTX cards?"
+    a: "Cards without DLSS (GTX, AMD) use the game's own upscaler (at half size on 4-6 GB). It is made and measured for NVIDIA RTX; other cards are not verified. Share results with /benchmark submit."
+  - key: fps-30
+    q: "When will it reach 30 fps?"
+    a: "We do not give dates. The current measured median in the world is 7.0-8.3 fps on the reference laptop; RAM is the current limit. Progress is posted in #development-progress only when measured."

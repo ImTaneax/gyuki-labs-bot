@@ -1,0 +1,22 @@
+# Multiple-choice trivia. `a` is the index of the correct answer.
+questions:
+  - {q: "What does VRAM stand for?", o: ["Video RAM", "Virtual RAM", "Variable RAM", "Vector RAM"], a: 0}
+  - {q: "Which company makes GeForce graphics cards?", o: ["AMD", "Intel", "NVIDIA", "Qualcomm"], a: 2}
+  - {q: "What does DLSS stand for?", o: ["Deep Learning Super Sampling", "Dynamic Light Shadow System", "Direct Low-latency Shader Streaming", "Dual Layer Sync Scaling"], a: 0}
+  - {q: "Which company makes Radeon graphics cards?", o: ["NVIDIA", "AMD", "Intel", "Apple"], a: 1}
+  - {q: "Which API does VIctory use on Windows to render?", o: ["OpenGL", "Vulkan only", "Direct3D 12", "Metal"], a: 2}
+  - {q: "What does FPS mean in games?", o: ["Frames per second", "Files per second", "Focus point shading", "Fast pixel sync"], a: 0}
+  - {q: "How many milliseconds per frame is 30 FPS (rounded)?", o: ["16.7 ms", "33.3 ms", "50 ms", "8.3 ms"], a: 1}
+  - {q: "How many milliseconds per frame is 60 FPS (rounded)?", o: ["16.7 ms", "33.3 ms", "25 ms", "10 ms"], a: 0}
+  - {q: "What is a '1% low' in benchmarking?", o: ["The worst 1% of frame rates", "1% GPU usage", "The lowest graphics preset", "1% packet loss"], a: 0}
+  - {q: "What does SSD stand for?", o: ["Solid State Drive", "Super Speed Disk", "System Storage Device", "Serial Storage Drive"], a: 0}
+  - {q: "Which instruction set extension does VIctory require on the CPU?", o: ["SSE2 only", "AVX2", "NEON", "MMX"], a: 1}
+  - {q: "What is a shader?", o: ["A program that runs on the GPU", "A type of monitor", "A sound driver", "A save file"], a: 0}
+  - {q: "What does frame generation do?", o: ["Inserts generated frames between rendered ones", "Renders every frame twice", "Lowers resolution only", "Records gameplay"], a: 0}
+  - {q: "What license is VIctory-RTX3050-4gb released under?", o: ["MIT", "GPL-3.0-or-later", "Apache-2.0", "Proprietary"], a: 1}
+  - {q: "Which Windows setting does a 'memory WARNING' from victory.exe point to?", o: ["Pagefile size", "Screen resolution", "Mouse speed", "Time zone"], a: 0}
+  - {q: "What does upscaling do?", o: ["Renders at a lower resolution and enlarges the image", "Increases monitor brightness", "Adds more RAM", "Overclocks the CPU"], a: 0}
+  - {q: "What does 'GPU' stand for?", o: ["Graphics Processing Unit", "General Power Unit", "Game Performance Utility", "Graphic Pixel Upscaler"], a: 0}
+  - {q: "Which programming language is VIctory mainly written in?", o: ["Python", "Rust", "Java", "Go"], a: 1}
+  - {q: "What does RAM stand for?", o: ["Random Access Memory", "Read Access Module", "Rapid Allocation Memory", "Run Anywhere Memory"], a: 0}
+  - {q: "What should you give the `victory.exe shaders` command?", o: ["The game folder", "The .exe file only", "A screenshot", "Your Discord name"], a: 0}

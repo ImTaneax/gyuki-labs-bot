@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>PortWatch VI news</title>
+  <link>https://portwatch-vi.xyz/news/</link>
+  <description>Takedowns, leaks, legal news, scams and real progress on running GTA VI on PC.</description>
+  <language>en</language>
+  <lastBuildDate>Tue, 01 Dec 2026 05:17:36 GMT</lastBuildDate>
+  <atom:link href="https://portwatch-vi.xyz/news/feed.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>PortWatch Lab is here: test GTA VI&#39;s PC builds yourself</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-29-portwatch-lab</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-29-portwatch-lab</guid>
+    <pubDate>Sun, 29 Nov 2026 22:14:22 GMT</pubDate>
+    <category>Lab</category>
+    <description>Run a build on your own PC, report how it went, and help us build a community score, starting with VIctory-NVIDIA and DexNom.</description>
+  </item>
+  <item>
+    <title>Exclusive: GitHub removes Belobug&#39;s GTA VI build over its Terms of Service</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-27-belobug-dmca</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-27-belobug-dmca</guid>
+    <pubDate>Fri, 27 Nov 2026 18:33:11 GMT</pubDate>
+    <category>Takedown</category>
+    <description>The repository and GitHub account behind the best-rated build on our board are gone. PortWatch has confirmed that GitHub removed them for violating its Terms of Service.</description>
+  </item>
+  <item>
+    <title>Exclusive: GTA VI multiplayer is running on PC</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-26-multiplayer-running</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-26-multiplayer-running</guid>
+    <pubDate>Thu, 26 Nov 2026 22:42:00 GMT</pubDate>
+    <category>Port</category>
+    <description>TeK&#39;s group has players, cars and proximity voice chat working at a stable 25 to 30 fps, on a private fork of CGBJ&#39;s build. PortWatch has verified the video is real.</description>
+  </item>
+  <item>
+    <title>We&#39;ve seen Belobug&#39;s AMD build, and it&#39;s way ahead</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-25-belobug-way-ahead</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-25-belobug-way-ahead</guid>
+    <pubDate>Wed, 25 Nov 2026 11:02:05 GMT</pubDate>
+    <category>Port</category>
+    <description>GTA VI&#39;s open world looks close to the retail game on an all-AMD PC, and it plays through missions. It runs at about 3 fps, but nothing else on our board looks like it.</description>
+  </item>
+  <item>
+    <title>ZETTROX&#39;s GTA VI build looks uncrashable so far</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-25-zettrox-no-crashes</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-25-zettrox-no-crashes</guid>
+    <pubDate>Wed, 25 Nov 2026 03:00:13 GMT</pubDate>
+    <category>Port</category>
+    <description>It hasn&#39;t crashed once from Lucia&#39;s prologue to Jason&#39;s first mission, and it&#39;s slowly heading for free roam. Something in it is different.</description>
+  </item>
+  <item>
+    <title>GTA VI builds clear Lucia&#39;s prologue and reach Jason&#39;s first mission</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-25-prologue-gone-fishing</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-25-prologue-gone-fishing</guid>
+    <pubDate>Wed, 25 Nov 2026 00:38:35 GMT</pubDate>
+    <category>Port</category>
+    <description>Private builds now play through the opening and into &quot;Gone Fishing&quot;, though most still render badly and vehicles rarely work.</description>
+  </item>
+  <item>
+    <title>Take-Two&#39;s first GTA VI port takedown disables Leonida and 3,007 forks</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-24-take-two-dmca-leonida-forks</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-24-take-two-dmca-leonida-forks</guid>
+    <pubDate>Tue, 24 Nov 2026 22:09:11 GMT</pubDate>
+    <category>Takedown</category>
+    <description>A DMCA notice published by GitHub on Tuesday targets the Leonida repository, and GitHub applied it to the project&#39;s entire fork network.</description>
+  </item>
+  <item>
+    <title>PortWatch&#39;s new scale: Playable is halfway, finishing the game is 100%</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-24-new-progress-scale</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-24-new-progress-scale</guid>
+    <pubDate>Tue, 24 Nov 2026 20:38:08 GMT</pubDate>
+    <category>Port</category>
+    <description>Getting into GTA VI is now half the bar. The other half is how far you can play, how right it looks, how fast it runs and how long it keeps running.</description>
+  </item>
+  <item>
+    <title>GTA VI&#39;s shaders start loading on omonkey&#39;s build, streamed live on Rumble</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-24-omonkey-shaders-prison</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-24-omonkey-shaders-prison</guid>
+    <pubDate>Tue, 24 Nov 2026 19:27:03 GMT</pubDate>
+    <category>Port</category>
+    <description>A player can walk slowly around the opening prison scene, at about 5 frames per second. All of the work goes out live, on a Rumble channel run by someone else.</description>
+  </item>
+  <item>
+    <title>Exclusive: CGBJ gets GTA VI in game, walking and talking in an unlit world</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-24-cgbj-in-game</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-24-cgbj-in-game</guid>
+    <pubDate>Tue, 24 Nov 2026 11:13:57 GMT</pubDate>
+    <category>Port</category>
+    <description>CGBJ&#39;s VIctory and XCL-based build lets a player walk around and talk to NPCs. Its code was public briefly and is private again.</description>
+  </item>
+  <item>
+    <title>Exclusive: XCL reports 30 fps in GTA VI but won&#39;t say if it&#39;s past the menus</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-24-xcl-30fps-in-game</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-24-xcl-30fps-in-game</guid>
+    <pubDate>Tue, 24 Nov 2026 01:24:00 GMT</pubDate>
+    <category>Port</category>
+    <description>The team refused to say more for fear of being nuked, but hinted to one of our members that it&#39;s working really well. Update: testers&#39; reports now show it loading into the world.</description>
+  </item>
+  <item>
+    <title>TuxBox draws GTA VI&#39;s first screen as VIctory edges into the world</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-24-tuxbox-first-frame-victory-world</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-24-tuxbox-first-frame-victory-world</guid>
+    <pubDate>Tue, 24 Nov 2026 01:22:49 GMT</pubDate>
+    <category>Port</category>
+    <description>Overnight, a Linux-first layer showed GTA VI&#39;s player-selection prompt, VIctory reported a title card inside the game world, and two smaller projects got GTA VI&#39;s code running.</description>
+  </item>
+  <item>
+    <title>Leonida is nuked: GitHub repo deleted, Discord gone, creator quits</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-23-leonida-nuked</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-23-leonida-nuked</guid>
+    <pubDate>Mon, 23 Nov 2026 23:59:16 GMT</pubDate>
+    <category>Port</category>
+    <description>Within an hour on Monday night the biggest GTA VI port lost its Discord server and its GitHub repository, and its creator said he was stepping away.</description>
+  </item>
+  <item>
+    <title>Leonida&#39;s Discord server disappears as the project moves to a new GitHub account</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-23-leonida-discord-down</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-23-leonida-discord-down</guid>
+    <pubDate>Mon, 23 Nov 2026 23:12:50 GMT</pubDate>
+    <category>Takedown</category>
+    <description>The 179,000-member server stopped resolving late on Monday. Members say Discord banned it; nobody has said why. Update: the GitHub repository has since been deleted too.</description>
+  </item>
+  <item>
+    <title>Exclusive: Marvis livestreams GTA VI reaching its menus at about 15 fps</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-23-marvis-menus-stream</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-23-marvis-menus-stream</guid>
+    <pubDate>Mon, 23 Nov 2026 21:54:55 GMT</pubDate>
+    <category>Port</category>
+    <description>He has since published the code as VIctory, but nobody else has reproduced the run yet. Viewers who studied the stream think it is most likely real.</description>
+  </item>
+  <item>
+    <title>Leonida gets GTA VI&#39;s executable running, but nothing is on screen yet</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-23-leonida-exe-runs</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-23-leonida-exe-runs</guid>
+    <pubDate>Mon, 23 Nov 2026 18:33:34 GMT</pubDate>
+    <category>Port</category>
+    <description>Contributors&#39; builds run the game&#39;s own code for minutes behind a blank window; posts in its Discord say it won&#39;t be playable today, but maybe tomorrow.</description>
+  </item>
+  <item>
+    <title>Cyberleek&#39;s README frames the leak as a protest and asks for crypto</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-23-exe-readme</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-23-exe-readme</guid>
+    <pubDate>Mon, 23 Nov 2026 15:16:05 GMT</pubDate>
+    <category>Leak</category>
+    <description>A note said to ship with the executable says donations fund a secret project and counts every token trade as a vote. None of it can be checked.</description>
+  </item>
+  <item>
+    <title>Cyberleek says the missing GTA VI executable is out, hours before its own deadline</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-23-exe-released</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-23-exe-released</guid>
+    <pubDate>Mon, 23 Nov 2026 15:00:48 GMT</pubDate>
+    <category>Leak</category>
+    <description>The leaker posted the release at 15:36 CET. Nobody has confirmed the file is genuine yet, and no project has booted the game.</description>
+  </item>
+  <item>
+    <title>AnyPS5 developer suspended on X, with no evidence Sony or Rockstar was behind it</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-22-anyps5-developer-x-suspended</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-22-anyps5-developer-x-suspended</guid>
+    <pubDate>Sun, 22 Nov 2026 18:58:00 GMT</pubDate>
+    <category>Safety</category>
+    <description>The suspension is real, but the cause isn&#39;t public, and an account blaming the two companies also promotes a crypto token.</description>
+  </item>
+  <item>
+    <title>XCL takes the lead after running its first retail Xbox games on PC</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-22-xcl-takes-lead</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-22-xcl-takes-lead</guid>
+    <pubDate>Sun, 22 Nov 2026 18:11:02 GMT</pubDate>
+    <category>Port</category>
+    <description>The Wine-style layer says Minecraft Preview is fully playable on Windows. GTA VI still can&#39;t start, because its executable is missing.</description>
+  </item>
+  <item>
+    <title>The missing GTA VI executable is due Monday at 18:00 CET, and votes cost money</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-22-exe-deadline-time</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-22-exe-deadline-time</guid>
+    <pubDate>Sun, 22 Nov 2026 18:11:02 GMT</pubDate>
+    <category>Leak</category>
+    <description>Cyberleek&#39;s countdown ends at 17:00 UTC on Nov 23 while its site charges for poll votes; the early-release token goal is reportedly down to $6 million.</description>
+  </item>
+  <item>
+    <title>Re-uploads of the leading GTA VI projects are already circulating</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-22-copies</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-22-copies</guid>
+    <pubDate>Sun, 22 Nov 2026 12:00:00 GMT</pubDate>
+    <category>Safety</category>
+    <description>On its first run, our scout found three copies of Leonida under other accounts. One had been renamed and given a vague description.</description>
+  </item>
+  <item>
+    <title>Cyberleek&#39;s Xbox build is out, except the file that runs it</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-21-exe-deadline</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-21-exe-deadline</guid>
+    <pubDate>Sat, 21 Nov 2026 23:13:36 GMT</pubDate>
+    <category>Leak</category>
+    <description>The leaker says the missing executable will be released on Monday, Nov 23, or sooner if its meme coin reaches a $15 million market cap.</description>
+  </item>
+  <item>
+    <title>Every “GTA VI for PC” download is fake, and some empty your accounts</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-19-fake-downloads</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-19-fake-downloads</guid>
+    <pubDate>Thu, 19 Nov 2026 12:00:00 GMT</pubDate>
+    <category>Security</category>
+    <description>Security firms have tracked tens of thousands of GTA VI malware detections, and a ready-made scam kit is for sale on the dark web.</description>
+  </item>
+  <item>
+    <title>Take-Two hits GTA V ports on GitHub, saying “bring your own files” is no defence</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-18-take-two-dmca</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-18-take-two-dmca</guid>
+    <pubDate>Wed, 18 Nov 2026 12:00:00 GMT</pubDate>
+    <category>Takedown</category>
+    <description>Four DMCA notices, filed the day before GTA VI launched, took down unofficial GTA V ports along with hundreds of forks.</description>
+  </item>
+  <item>
+    <title>The 2022 GTA VI hacker pleads guilty and will be sentenced on Monday</title>
+    <link>https://portwatch-vi.xyz/news/2026-11-16-kurtaj-plea</link>
+    <guid isPermaLink="true">https://portwatch-vi.xyz/news/2026-11-16-kurtaj-plea</guid>
+    <pubDate>Mon, 16 Nov 2026 12:00:00 GMT</pubDate>
+    <category>Legal</category>
+    <description>Arion Kurtaj admitted hacking Rockstar and posting about 90 development clips. His sentencing falls on the same day as Cyberleek&#39;s executable deadline.</description>
+  </item>
+</channel>
+</rss>

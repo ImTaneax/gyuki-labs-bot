@@ -1,0 +1,603 @@
+# Gyuki Labs — declarative server definition.
+#
+# The provisioner (scripts/provision.py) reads this file and makes the guild
+# match it. It is additive and idempotent: it creates what is missing and
+# updates what it manages, but it never deletes channels, roles or messages.
+#
+# Names are the identity key: renaming an entry here creates a new object on
+# the next run (the old one is left alone and reported as "unmanaged").
+#
+# Permission names follow discord.py's Permissions attribute names
+# (see glinfra/permissions.py for the full list).
+
+server:
+  name: "Gyuki Labs"
+  # <= 120 characters (Discord server description limit)
+  description: "Independent community for the VIctory-RTX3050-4gb project. Not affiliated with Rockstar Games or Take-Two."
+  verification_level: 2            # 0 none, 1 low (verified e-mail), 2 medium (+5 min on Discord), 3 high, 4 very high
+  explicit_content_filter: 2       # scan media from all members
+  default_message_notifications: 1 # only @mentions
+  mfa_level_note: >-
+    Require 2FA for moderation must be switched on by the owner in
+    Server Settings > Safety Setup (the API only allows the owner to change it).
+  afk_channel: "AFK"
+  afk_timeout: 900
+  system_channel: "staff-chat"      # join messages go to staff, not to public chat
+  rules_channel: "rules"
+  public_updates_channel: "community-updates"
+  safety_alerts_channel: "security-alerts"
+  preferred_locale: "en-US"
+
+# Roles, highest first. The managed "Gyuki Labs Bot" role must sit ABOVE every
+# role listed here, otherwise the bot cannot assign them (owner step, see SETUP).
+roles:
+  # ---------------- staff ----------------
+  - name: "Founder"
+    color: "#D52542"
+    hoist: true
+    group: staff
+    permissions: []     # the owner already has every permission; no extra grant needed
+  - name: "Administrator"
+    color: "#B81D36"
+    hoist: true
+    group: staff
+    permissions: [administrator]
+    note: "Owner-assigned only. Requires 2FA when the server's 2FA requirement is on."
+  - name: "Community Manager"
+    color: "#F25C6E"
+    hoist: true
+    group: staff
+    permissions: [manage_channels, manage_roles, manage_messages, manage_threads, manage_events,
+                  create_events, moderate_members, kick_members, view_audit_log, manage_nicknames,
+                  mention_everyone, manage_expressions]
+  - name: "Lead Developer"
+    color: "#F2F3F5"
+    hoist: true
+    group: staff
+    permissions: [manage_messages, manage_threads, manage_events, create_events, mention_everyone]
+  - name: "Developer"
+    color: "#C9CCD3"
+    hoist: true
+    group: staff
+    permissions: [manage_threads, create_events]
+  - name: "Head Moderator"
+    color: "#F0B24A"
+    hoist: true
+    group: staff
+    permissions: [kick_members, ban_members, moderate_members, manage_messages, manage_threads, manage_nicknames,
+                  view_audit_log, move_members, mute_members, deafen_members, manage_events, create_events]
+  - name: "Security Team"
+    color: "#B81D36"
+    hoist: false
+    group: staff
+    permissions: [view_audit_log, moderate_members, manage_messages]
+  - name: "Moderator"
+    color: "#E8A33D"
+    hoist: true
+    group: staff
+    permissions: [kick_members, ban_members, moderate_members, manage_messages, manage_threads,
+                  manage_nicknames, view_audit_log, move_members, mute_members, deafen_members]
+  - name: "Trial Moderator"
+    color: "#C98E3A"
+    hoist: true
+    group: staff
+    permissions: [moderate_members, manage_messages, manage_threads]
+  - name: "Support Team"
+    color: "#2ED47A"
+    hoist: true
+    group: staff
+    permissions: [manage_threads]
+  - name: "Contributor"
+    color: "#8E9AAF"
+    hoist: true
+    group: recognition
+    permissions: []
+  - name: "Trusted Tester"
+    color: "#A7B4C8"
+    hoist: true
+    group: testers
+    permissions: []
+  - name: "Beta Tester"
+    color: "#8792A2"
+    hoist: false
+    group: testers
+    permissions: []
+
+  # ---------------- community / recognition (bot or staff assigned) ----------------
+  - {name: "Community Helper", color: "#5FD39A", group: recognition, permissions: []}
+  - {name: "Content Creator",  color: "#D9A6FF", group: recognition, permissions: []}
+  - {name: "Early Supporter", color: "#FF8FA0", group: recognition, permissions: []}
+  - {name: "Veteran",         color: "#E0E3EA", group: level,       permissions: []}
+  - {name: "Active Member",   color: "#B5BAC4", group: level,       permissions: []}
+  - {name: "Member",          color: "#8B9099", group: level,       permissions: []}
+  - {name: "New Member",      color: null,      group: level,       permissions: []}
+
+  # ---------------- self-assignable (onboarding / role menus) ----------------
+  - {name: "NVIDIA RTX",     group: hardware, self_assignable: true, permissions: []}
+  - {name: "NVIDIA GTX",     group: hardware, self_assignable: true, permissions: []}
+  - {name: "AMD Radeon",     group: hardware, self_assignable: true, permissions: []}
+  - {name: "Intel Arc",      group: hardware, self_assignable: true, permissions: []}
+  - {name: "4GB VRAM",       group: hardware, self_assignable: true, permissions: []}
+  - {name: "6GB VRAM",       group: hardware, self_assignable: true, permissions: []}
+  - {name: "8GB VRAM",       group: hardware, self_assignable: true, permissions: []}
+  - {name: "12GB+ VRAM",     group: hardware, self_assignable: true, permissions: []}
+  - {name: "8GB RAM",        group: hardware, self_assignable: true, permissions: []}
+  - {name: "16GB RAM",       group: hardware, self_assignable: true, permissions: []}
+  - {name: "24GB RAM",       group: hardware, self_assignable: true, permissions: []}
+  - {name: "32GB+ RAM",      group: hardware, self_assignable: true, permissions: []}
+  - {name: "Laptop Gamer",   group: hardware, self_assignable: true, permissions: []}
+  - {name: "Desktop Gamer",  group: hardware, self_assignable: true, permissions: []}
+
+  - {name: "Release Notifications", group: notifications, self_assignable: true, permissions: []}
+  - {name: "Development Updates",   group: notifications, self_assignable: true, permissions: []}
+  - {name: "Testing Notifications", group: notifications, self_assignable: true, permissions: []}
+  - {name: "Event Notifications",   group: notifications, self_assignable: true, permissions: []}
+  - {name: "Experimental Builds",   group: notifications, self_assignable: true, permissions: []}
+  - {name: "Giveaways",             group: notifications, self_assignable: true, permissions: []}
+  - {name: "Announcements",         group: notifications, self_assignable: true, permissions: []}
+
+  - {name: "English",   group: language, self_assignable: true, permissions: []}
+  - {name: "Deutsch",   group: language, self_assignable: true, permissions: []}
+  - {name: "Français",  group: language, self_assignable: true, permissions: []}
+  - {name: "Español",   group: language, self_assignable: true, permissions: []}
+  - {name: "Português", group: language, self_assignable: true, permissions: []}
+
+  - {name: "Arcade",           group: fun, self_assignable: true, permissions: []}
+  - {name: "Memes",            group: fun, self_assignable: true, permissions: []}
+  - {name: "Minigames",        group: fun, self_assignable: true, permissions: []}
+  - {name: "Community Events", group: fun, self_assignable: true, permissions: []}
+
+# Permissions for @everyone. Everything not listed is OFF.
+everyone_permissions: [view_channel, send_messages, send_messages_in_threads, create_public_threads,
+                       read_message_history, add_reactions, embed_links, attach_files,
+                       use_external_emojis, use_external_stickers, connect, speak, stream,
+                       use_voice_activation, use_application_commands, use_embedded_activities,
+                       change_nickname, create_instant_invite, request_to_speak, send_voice_messages,
+                       send_polls]
+
+# Reusable permission overwrite templates. "@everyone" and "@bot" are special
+# targets: @bot is the provisioning bot's own user (so it can post in read-only channels).
+templates:
+  read_only:
+    "@everyone": {deny: [send_messages, create_public_threads, create_private_threads, add_reactions, send_polls]}
+    "@bot":      {allow: [view_channel, send_messages, embed_links, attach_files, manage_messages]}
+    "Community Manager": {allow: [send_messages]}
+    "Lead Developer":    {allow: [send_messages]}
+  read_only_react:
+    "@everyone": {deny: [send_messages, create_public_threads, create_private_threads, send_polls]}
+    "@bot":      {allow: [view_channel, send_messages, embed_links, attach_files, manage_messages]}
+    "Community Manager": {allow: [send_messages]}
+    "Lead Developer":    {allow: [send_messages]}
+  bot_panel:          # members read + use buttons, only the bot writes
+    "@everyone": {deny: [send_messages, create_public_threads, create_private_threads, send_polls, add_reactions]}
+    "@bot":      {allow: [view_channel, send_messages, embed_links, create_private_threads, manage_threads, send_messages_in_threads]}
+  staff_only:
+    "@everyone":         {deny: [view_channel]}
+    "@bot":              {allow: [view_channel, send_messages, embed_links, attach_files]}
+    "Administrator":     {allow: [view_channel]}
+    "Community Manager": {allow: [view_channel]}
+    "Lead Developer":    {allow: [view_channel]}
+    "Developer":         {allow: [view_channel]}
+    "Head Moderator":    {allow: [view_channel]}
+    "Security Team":     {allow: [view_channel]}
+    "Moderator":         {allow: [view_channel]}
+    "Trial Moderator":   {allow: [view_channel]}
+    "Support Team":      {allow: [view_channel]}
+  moderation_only:
+    "@everyone":         {deny: [view_channel]}
+    "@bot":              {allow: [view_channel, send_messages, embed_links]}
+    "Administrator":     {allow: [view_channel]}
+    "Community Manager": {allow: [view_channel]}
+    "Head Moderator":    {allow: [view_channel]}
+    "Security Team":     {allow: [view_channel]}
+    "Moderator":         {allow: [view_channel]}
+    "Trial Moderator":   {allow: [view_channel]}
+  owner_only:
+    "@everyone":     {deny: [view_channel]}
+    "@bot":          {allow: [view_channel, send_messages, embed_links]}
+    "Administrator": {allow: [view_channel]}
+  dev_staff:
+    "@everyone":         {deny: [view_channel]}
+    "@bot":              {allow: [view_channel, send_messages, embed_links]}
+    "Administrator":     {allow: [view_channel]}
+    "Lead Developer":    {allow: [view_channel]}
+    "Developer":         {allow: [view_channel]}
+    "Trusted Tester":    {allow: [view_channel]}
+  testers_write:      # everyone reads, testers + devs write
+    "@everyone":      {deny: [send_messages, create_public_threads, send_polls]}
+    "@bot":           {allow: [view_channel, send_messages, embed_links]}
+    "Beta Tester":    {allow: [send_messages, create_public_threads]}
+    "Trusted Tester": {allow: [send_messages, create_public_threads]}
+    "Developer":      {allow: [send_messages, create_public_threads]}
+    "Lead Developer": {allow: [send_messages, create_public_threads]}
+  support_forum:
+    "Support Team":   {allow: [manage_threads, manage_messages]}
+    "@bot":           {allow: [view_channel, send_messages, embed_links, manage_threads, send_messages_in_threads]}
+
+# Categories and channels, in display order.
+# type: text | announcement | forum | media | voice | stage
+categories:
+  - name: "START HERE"
+    channels:
+      - {name: "welcome",          type: text,         template: read_only,       topic: "Start here: what VIctory is and how this server works."}
+      - {name: "rules",            type: text,         template: read_only,       topic: "Server rules. By staying here you agree to them."}
+      - {name: "announcements",    type: announcement, template: read_only_react, topic: "Official community announcements. Follow this channel to get them in your own server."}
+      - {name: "choose-your-roles",type: text,         template: bot_panel,       topic: "Pick hardware, language and notification roles."}
+      - {name: "server-guide",     type: text,         template: read_only,       topic: "Where to find what."}
+      - {name: "official-links",   type: text,         template: read_only,       topic: "The only official links. Anything else is not from us."}
+
+  - name: "VICTORY PROJECT"
+    channels:
+      - {name: "releases",             type: announcement, template: read_only_react, topic: "New releases, posted automatically from GitHub."}
+      - {name: "changelog",            type: text,         template: read_only,       topic: "What changed in each release."}
+      - {name: "development-progress", type: text,         template: read_only_react, topic: "Road to 30 FPS: measured results only."}
+      - {name: "roadmap",              type: text,         template: read_only,       topic: "What we work on next. No dates are promised."}
+      - {name: "faq",                  type: text,         template: read_only,       topic: "Confirmed answers to common questions."}
+      - {name: "known-issues",         type: text,         template: read_only,       topic: "Problems we know about and their status."}
+      - {name: "compatibility",        type: text,         template: read_only,       topic: "Compatibility overview from verified benchmark data. Use /compatibility."}
+
+  - name: "COMMUNITY"
+    channels:
+      - {name: "general",        type: text,  topic: "General chat (English)."}
+      - {name: "off-topic",      type: text,  topic: "Anything else that follows the rules."}
+      - {name: "screenshots",    type: media, topic: "Your screenshots. One post per set, add tags.",
+         tags: [{name: "Landscape", emoji: "🌅"}, {name: "Night", emoji: "🌃"}, {name: "Vehicle", emoji: "🚗"}, {name: "Glitch", emoji: "👾"}, {name: "Contest", emoji: "🏆", moderated: true}]}
+      - {name: "gameplay-clips", type: media, topic: "Short gameplay clips.",
+         tags: [{name: "Gameplay", emoji: "🎮"}, {name: "Funny", emoji: "😂"}, {name: "Performance", emoji: "📈"}, {name: "Contest", emoji: "🏆", moderated: true}]}
+      - {name: "memes",          type: text,  visible_to: ["Memes"], topic: "Memes. Keep it clean: no NSFW, hate or real-world violence."}
+      - {name: "media",          type: text,  topic: "Videos, art and other media about the project."}
+      - {name: "hall-of-fame",   type: text,  template: read_only_react, topic: "Posts that got 5 or more ⭐ (posted by the bot)."}
+      - {name: "suggestions",    type: forum, topic: "Ideas for the server or the project. One idea per post.",
+         tags: [{name: "Server", emoji: "🏠"}, {name: "Project", emoji: "🛠️"}, {name: "Under review", emoji: "🔎", moderated: true}, {name: "Accepted", emoji: "✅", moderated: true}, {name: "Declined", emoji: "❌", moderated: true}]}
+      - {name: "polls",          type: text,  template: read_only_react, topic: "Community polls. Vote with the poll buttons."}
+
+  - name: "INTERNATIONAL"
+    channels:
+      - {name: "english",    type: text, visible_to: ["English"],   topic: "English chat."}
+      - {name: "german",     type: text, visible_to: ["Deutsch"],   topic: "Deutschsprachiger Chat."}
+      - {name: "french",     type: text, visible_to: ["Français"],  topic: "Discussion en français.", enabled: false}
+      - {name: "spanish",    type: text, visible_to: ["Español"],   topic: "Chat en español.",       enabled: false}
+      - {name: "portuguese", type: text, visible_to: ["Português"], topic: "Chat em português.",     enabled: false}
+
+  - name: "SUPPORT CENTER"
+    channels:
+      - {name: "installation-guide", type: text,  template: read_only, topic: "Step-by-step setup. Read this before asking."}
+      - {name: "troubleshooting",    type: text,  template: read_only, topic: "Fixes for confirmed common problems."}
+      - {name: "technical-support",  type: forum, template: support_forum, topic: "Ask for help. One problem per post, fill in the template.",
+         tags: [{name: "Installation", emoji: "📦"}, {name: "Game start", emoji: "🚀"}, {name: "Black screen", emoji: "⬛"}, {name: "Shaders", emoji: "🧊"}, {name: "Performance", emoji: "📉"}, {name: "Graphics", emoji: "🖼️"}, {name: "Crash", emoji: "💥"}, {name: "Input", emoji: "🎮"}, {name: "Hardware", emoji: "🖥️"}, {name: "Solved", emoji: "✅", moderated: true}, {name: "Waiting for info", emoji: "⏳", moderated: true}]}
+      - {name: "bug-reports",        type: forum, template: support_forum, topic: "Structured bug reports. Use /bugreport for the form.",
+         tags: [{name: "Open", emoji: "🟢", moderated: true}, {name: "Waiting for information", emoji: "⏳", moderated: true}, {name: "Investigating", emoji: "🔎", moderated: true}, {name: "Reproduced", emoji: "🔁", moderated: true}, {name: "Fix in development", emoji: "🛠️", moderated: true}, {name: "Fixed", emoji: "✅", moderated: true}, {name: "Closed", emoji: "🔒", moderated: true}, {name: "Graphics", emoji: "🖼️"}, {name: "Performance", emoji: "📉"}, {name: "Crash", emoji: "💥"}]}
+      - {name: "crash-reports",      type: forum, template: support_forum, topic: "Crashes only. Remove personal paths and names from logs before posting.",
+         tags: [{name: "On start", emoji: "🚀"}, {name: "During shader warm-up", emoji: "🧊"}, {name: "In game", emoji: "🎮"}, {name: "Reproduced", emoji: "🔁", moderated: true}, {name: "Fixed", emoji: "✅", moderated: true}]}
+      - {name: "create-ticket",      type: text,  template: bot_panel, topic: "Open a private support ticket with the button below."}
+      - {name: "solved-problems",    type: text,  template: read_only, topic: "Solutions confirmed by the team."}
+      - {name: "shader-and-pipeline-help", type: forum, template: support_forum, topic: "Shader pre-caching and pipeline warm-up questions.",
+         tags: [{name: "Pre-cache", emoji: "🧊"}, {name: "Warm-up", emoji: "🔥"}, {name: "Stutter", emoji: "〰️"}, {name: "Solved", emoji: "✅", moderated: true}]}
+
+  - name: "PERFORMANCE LAB"
+    channels:
+      - {name: "benchmarks",            type: forum, topic: "Share benchmark runs. Use /benchmark submit so results go into the database.",
+         tags: [{name: "Self-reported", emoji: "🙋"}, {name: "Reproduced", emoji: "🔁", moderated: true}, {name: "Dev verified", emoji: "✅", moderated: true}, {name: "Not comparable", emoji: "⚠️", moderated: true}, {name: "NVIDIA", emoji: "🟩"}, {name: "AMD", emoji: "🟥"}, {name: "Intel", emoji: "🟦"}]}
+      - {name: "low-end-testing",       type: text, topic: "4 GB VRAM / 16 GB RAM and below."}
+      - {name: "nvidia-testing",        type: text, visible_to: ["NVIDIA RTX", "NVIDIA GTX"], topic: "NVIDIA-specific results and questions."}
+      - {name: "amd-testing",           type: text, visible_to: ["AMD Radeon"], topic: "AMD-specific results and questions."}
+      - {name: "intel-testing",         type: text, visible_to: ["Intel Arc"], topic: "Intel-specific results and questions."}
+      - {name: "ram-and-vram",          type: text, topic: "Memory use, pagefile, VRAM budgets."}
+      - {name: "hardware-compatibility",type: text, topic: "Does it run on X? Check /compatibility first."}
+      - {name: "experimental-testing",  type: text, template: testers_write, topic: "Testing of experimental builds. Testers write, everyone reads."}
+      - {name: "graphics-settings",     type: text, topic: "Settings, upscaling, frame generation."}
+      - {name: "controller-and-keyboard", type: text, topic: "Input devices."}
+
+  - name: "DEVELOPMENT"
+    channels:
+      - {name: "dev-discussion",          type: text,  topic: "Technical discussion about the code. Stay on topic."}
+      - {name: "upstream-research",       type: text,  topic: "Findings from upstream VIctory and other public forks (credit them)."}
+      - {name: "github-feed",             type: text,  template: read_only, topic: "Issues and pull requests from GitHub (automatic)."}
+      - {name: "contributions",           type: forum, topic: "Planning a contribution? Open a post first.",
+         tags: [{name: "Proposal", emoji: "📝"}, {name: "In progress", emoji: "🛠️"}, {name: "Merged", emoji: "✅", moderated: true}]}
+      - {name: "experimental-builds",     type: text,  template: testers_write, topic: "Experimental builds. Not a release, may break."}
+      - {name: "feature-requests",        type: forum, topic: "Feature requests for the project.",
+         tags: [{name: "Graphics", emoji: "🖼️"}, {name: "Performance", emoji: "📈"}, {name: "Usability", emoji: "🧭"}, {name: "Planned", emoji: "🗺️", moderated: true}, {name: "Declined", emoji: "❌", moderated: true}]}
+      - {name: "technical-documentation", type: text,  template: read_only, topic: "Architecture notes and links into docs/ of the repository."}
+
+  - name: "COMMUNITY ARCADE"
+    visible_to: ["Arcade", "Minigames", "Community Events", "Giveaways"]
+    channels:
+      - {name: "arcade-chat",          type: text, topic: "Chat for arcade players."}
+      - {name: "minigames",            type: text, topic: "Trivia, Tic-Tac-Toe, Connect Four. Use the slash commands."}
+      - {name: "virtual-economy",      type: text, topic: "VIctory Points: free, worthless, cannot be bought or cashed out. /daily /balance /shop"}
+      - {name: "casino-games",         type: text, topic: "Blackjack, roulette and slots with free VIctory Points. No real money, no prizes, no cash-out."}
+      - {name: "leaderboards",         type: text, template: read_only, topic: "Weekly leaderboards (posted by the bot)."}
+      - {name: "bot-commands",         type: text, topic: "Use bot commands here. No XP is given in this channel."}
+      - {name: "community-events",     type: text, topic: "Event chat. The schedule is in the server's Events tab."}
+      - {name: "giveaways",            type: text, template: read_only_react, topic: "Free giveaways run by staff. Never pay to enter. Staff never DM you about prizes."}
+
+  - name: "VOICE"
+    channels:
+      - {name: "General Lounge",   type: voice}
+      - {name: "Gaming Lounge",    type: voice}
+      - {name: "Gaming Room 1",    type: voice, user_limit: 5}
+      - {name: "Gaming Room 2",    type: voice, user_limit: 5}
+      - {name: "Live Testing",     type: voice, user_limit: 10}
+      - {name: "Technical Support",type: voice, user_limit: 4}
+      - {name: "Developer Talk",   type: stage, topic: "Developer Q&A and release events."}
+      - {name: "Chill Room",       type: voice}
+      - {name: "AFK",              type: voice}
+
+  - name: "PRIVATE STAFF"
+    template: staff_only
+    channels:
+      - {name: "owner-panel",       type: text, template: owner_only}
+      - {name: "staff-chat",        type: text}
+      - {name: "community-updates", type: text, topic: "Discord's own community updates (required public-updates channel)."}
+      - {name: "moderation",        type: text, template: moderation_only}
+      - {name: "moderation-logs",   type: text, template: moderation_only}
+      - {name: "security-alerts",   type: text, template: moderation_only, topic: "AutoMod alerts and raid warnings."}
+      - {name: "ticket-logs",       type: text}
+      - {name: "private-testing",   type: text, template: dev_staff}
+      - {name: "release-management",type: text, template: dev_staff}
+      - {name: "incident-reports",  type: text}
+      - {name: "bot-status",        type: text}
+      - {name: "tester-applications", type: text}
+
+# Native AutoMod. Discord limits: 6 keyword rules, 1 spam, 1 keyword preset, 1 mention-spam.
+automod:
+  alert_channel: "security-alerts"
+  exempt_roles: ["Administrator", "Community Manager", "Head Moderator", "Moderator"]
+  rules:
+    - name: "GL: mention spam"
+      trigger: mention_spam
+      mention_total_limit: 5
+      mention_raid_protection: true
+      actions: [block, alert, {timeout: 600}]
+    - name: "GL: suspected spam"
+      trigger: spam
+      actions: [block, alert]
+    - name: "GL: slurs and sexual content"
+      trigger: keyword_preset
+      presets: [profanity_off, sexual_content, slurs]   # profanity_off = leave mild swearing alone
+      actions: [block, alert]
+    - name: "GL: scam links"
+      trigger: keyword
+      # Discord AutoMod uses the Rust regex dialect: no lookahead/lookbehind.
+      regex:
+        - "(?i)free\\s*nitro"
+        - "(?i)d[il1]sc[o0]r[cdl]?[-.]?(gift|nitro)s?\\.[a-z]{2,}"
+        - "(?i)st[e3]a?mc[o0]m+un[il1]t[yi]\\.(ru|xyz|top|site|online|link|gift|shop|pw|cc)"
+        - "(?i)(airdrop|giveaway)[^\\n]{0,40}(claim|wallet|connect)"
+      allow: ["steamcommunity.com"]
+      actions: [block, alert, {timeout: 3600}]
+    - name: "GL: piracy and leaks"
+      trigger: keyword
+      keywords: ["*full game download*", "*game files download*", "*leaked build*", "*crack download*", "*cracked exe*", "*xvc decrypt*"]
+      actions: [block, alert]
+    - name: "GL: invite links"
+      trigger: keyword
+      regex: ["(?i)(discord\\.gg|discord(app)?\\.com/invite)/[a-z0-9-]+"]
+      exempt_channels: ["official-links", "staff-chat"]
+      actions: [block, alert]
+
+    - name: "GL: impersonation names"
+      trigger: member_profile
+      keywords: ["*discord staff*", "*discord support*", "*discord moderator*", "*nitro gift*", "*free nitro*",
+                 "*gyuki labs staff*", "*gyuki labs admin*", "*gyuki labs support*", "*rockstar support*"]
+      actions: [block_interaction, alert]
+
+# Welcome screen (the card shown on join for community servers).
+welcome_screen:
+  description: "Gyuki Labs — community for the VIctory-RTX3050-4gb project. Research. Develop. Optimize. Not affiliated with Rockstar."
+  channels:
+    - {channel: "welcome",           emoji: "👋", description: "Start here: what Gyuki Labs is"}
+    - {channel: "releases",          emoji: "📦", description: "Latest releases from GitHub"}
+    - {channel: "installation-guide",emoji: "🧭", description: "Set it up step by step"}
+    - {channel: "technical-support", emoji: "🛟", description: "Get help with a problem"}
+    - {channel: "benchmarks",        emoji: "📈", description: "Share and compare results"}
+
+# Discord Onboarding. Requires a Community server and at least 7 default channels
+# that @everyone can see. Option channels must also be visible to @everyone;
+# gated areas (languages, arcade) are unlocked by the role an option grants.
+onboarding:
+  enabled: true
+  mode: 0              # 0 = default (Onboarding counts default channels only)
+  default_channels: [welcome, rules, announcements, releases, server-guide, faq, known-issues,
+                     general, technical-support, bug-reports, benchmarks, installation-guide]
+  # Discord allows at most 4 questions with in_onboarding: true; the others appear under Channels & Roles.
+  prompts:
+    - title: "What brings you here?"
+      single_select: false
+      required: false
+      in_onboarding: true
+      options:
+        - {title: "I want to play / try VIctory", emoji: "🎮", channels: [installation-guide, troubleshooting, graphics-settings]}
+        - {title: "I want to test and benchmark", emoji: "📈", channels: [low-end-testing, ram-and-vram, hardware-compatibility, experimental-testing], roles: ["Testing Notifications"]}
+        - {title: "I want to contribute code",   emoji: "🛠️", channels: [dev-discussion, upstream-research, github-feed, contributions, feature-requests, technical-documentation], roles: ["Development Updates"]}
+        - {title: "I'm here for the community",  emoji: "💬", channels: [off-topic, screenshots, gameplay-clips, media, hall-of-fame, suggestions, polls]}
+    - title: "Your GPU"
+      single_select: true
+      required: false
+      in_onboarding: true
+      options:
+        - {title: "NVIDIA RTX", emoji: "🟩", roles: ["NVIDIA RTX"]}
+        - {title: "NVIDIA GTX", emoji: "🟩", roles: ["NVIDIA GTX"]}
+        - {title: "AMD Radeon", emoji: "🟥", roles: ["AMD Radeon"]}
+        - {title: "Intel Arc",  emoji: "🟦", roles: ["Intel Arc"]}
+    - title: "GPU memory (VRAM)"
+      single_select: true
+      required: false
+      in_onboarding: true
+      options:
+        - {title: "4 GB",   emoji: "🔹", roles: ["4GB VRAM"], channels: [low-end-testing]}
+        - {title: "6 GB",   emoji: "🔷", roles: ["6GB VRAM"]}
+        - {title: "8 GB",   emoji: "💠", roles: ["8GB VRAM"]}
+        - {title: "12 GB+", emoji: "💎", roles: ["12GB+ VRAM"]}
+    - title: "Languages you speak"
+      single_select: false
+      required: false
+      in_onboarding: false
+      options:
+        - {title: "English",   emoji: "🇬🇧", roles: ["English"]}
+        - {title: "Deutsch",   emoji: "🇩🇪", roles: ["Deutsch"]}
+        - {title: "Français",  emoji: "🇫🇷", roles: ["Français"]}
+        - {title: "Español",   emoji: "🇪🇸", roles: ["Español"]}
+        - {title: "Português", emoji: "🇧🇷", roles: ["Português"]}
+    - title: "Notifications"
+      single_select: false
+      required: false
+      in_onboarding: true
+      options:
+        - {title: "New releases",        emoji: "📦", roles: ["Release Notifications"]}
+        - {title: "Development updates", emoji: "🛠️", roles: ["Development Updates"]}
+        - {title: "Testing calls",       emoji: "🧪", roles: ["Testing Notifications"]}
+        - {title: "Community events",    emoji: "🎉", roles: ["Event Notifications"]}
+        - {title: "Experimental builds", emoji: "⚗️", roles: ["Experimental Builds"]}
+        - {title: "Giveaways",           emoji: "🎁", roles: ["Giveaways"]}
+        - {title: "Announcements",       emoji: "📣", roles: ["Announcements"]}
+    - title: System memory (RAM)
+      single_select: true
+      required: false
+      in_onboarding: false
+      options:
+      - title: 8 GB
+        emoji: 🔸
+        roles: [8GB RAM]
+        channels: [low-end-testing]
+      - title: 16 GB
+        emoji: 🔶
+        roles: [16GB RAM]
+      - title: 24 GB
+        emoji: 🟠
+        roles: [24GB RAM]
+      - title: 32 GB+
+        emoji: 🧡
+        roles: [32GB+ RAM]
+    - title: Laptop or desktop?
+      single_select: true
+      required: false
+      in_onboarding: false
+      options:
+      - title: Laptop
+        emoji: 💻
+        roles: [Laptop Gamer]
+      - title: Desktop
+        emoji: 🖥️
+        roles: [Desktop Gamer]
+    - title: Fun extras
+      single_select: false
+      required: false
+      in_onboarding: false
+      options:
+      - title: Arcade and virtual economy
+        emoji: 🕹️
+        roles: [Arcade]
+      - title: Minigames
+        emoji: 🎲
+        roles: [Minigames]
+      - title: Memes
+        emoji: 😂
+        roles: [Memes]
+      - title: Community events
+        emoji: 🎉
+        roles: [Community Events]
+
+# Permanent invite (never expires, unlimited uses). Created once, reused afterwards.
+invite:
+  channel: welcome
+  code: Yzxr2bhp4z
+
+# Messages the provisioner keeps in sync (identified by a footer marker, edited
+# in place when the content changes, never duplicated). Content lives in config/content/.
+messages:
+  - {key: welcome,        channel: welcome,            file: welcome.yaml}
+  - {key: rules,          channel: rules,              file: rules.yaml}
+  - {key: server-guide,   channel: server-guide,       file: server_guide.yaml}
+  - {key: official-links, channel: official-links,     file: official_links.yaml}
+  - {key: faq,            channel: faq,                file: faq.yaml}
+  - {key: known-issues,   channel: known-issues,       file: known_issues.yaml}
+  - {key: roadmap,        channel: roadmap,            file: roadmap.yaml}
+  - {key: install,        channel: installation-guide, file: installation.yaml}
+  - {key: troubleshoot,   channel: troubleshooting,    file: troubleshooting.yaml}
+  - {key: progress,       channel: development-progress, file: progress.yaml}
+
+# Emoji prefix shown in the channel list ("👋・welcome"). Identity stays the plain name.
+channel_emojis:
+  welcome: "👋"
+  rules: "📜"
+  announcements: "📣"
+  choose-your-roles: "🎭"
+  server-guide: "🧭"
+  official-links: "🔗"
+  releases: "🚀"
+  changelog: "📝"
+  development-progress: "📈"
+  roadmap: "🗺️"
+  faq: "❓"
+  known-issues: "⚠️"
+  compatibility: "✅"
+  general: "💬"
+  off-topic: "🌀"
+  screenshots: "📸"
+  gameplay-clips: "🎬"
+  memes: "😂"
+  media: "🎞️"
+  hall-of-fame: "🏆"
+  suggestions: "💡"
+  polls: "📊"
+  english: "🇬🇧"
+  german: "🇩🇪"
+  french: "🇫🇷"
+  spanish: "🇪🇸"
+  portuguese: "🇧🇷"
+  installation-guide: "📦"
+  troubleshooting: "🛠️"
+  technical-support: "🛟"
+  bug-reports: "🐞"
+  crash-reports: "💥"
+  create-ticket: "🎫"
+  solved-problems: "✔️"
+  shader-and-pipeline-help: "🧊"
+  benchmarks: "⏱️"
+  low-end-testing: "🔋"
+  nvidia-testing: "🟩"
+  amd-testing: "🟥"
+  intel-testing: "🟦"
+  ram-and-vram: "🧠"
+  hardware-compatibility: "🖥️"
+  experimental-testing: "🧪"
+  graphics-settings: "🎨"
+  controller-and-keyboard: "🎮"
+  dev-discussion: "💻"
+  upstream-research: "🔬"
+  github-feed: "🐙"
+  contributions: "🤝"
+  experimental-builds: "⚗️"
+  feature-requests: "✨"
+  technical-documentation: "📚"
+  arcade-chat: "🕹️"
+  minigames: "🎲"
+  virtual-economy: "🪙"
+  casino-games: "🎰"
+  leaderboards: "🥇"
+  bot-commands: "🤖"
+  community-events: "🎉"
+  giveaways: "🎁"
+  General Lounge: "🛋️"
+  Gaming Lounge: "🎮"
+  Gaming Room 1: "🕹️"
+  Gaming Room 2: "🕹️"
+  Live Testing: "🧪"
+  Technical Support: "🛟"
+  Developer Talk: "🎤"
+  Chill Room: "🌙"
+  AFK: "💤"
+  owner-panel: "👑"
+  staff-chat: "🛡️"
+  community-updates: "📮"
+  moderation: "⚖️"
+  moderation-logs: "📋"
+  security-alerts: "🚨"
+  ticket-logs: "🗂️"
+  private-testing: "🔒"
+  release-management: "📦"
+  incident-reports: "🧯"
+  bot-status: "📡"
+  tester-applications: "📝"

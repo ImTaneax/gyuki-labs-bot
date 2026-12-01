@@ -1,0 +1,96 @@
+# Runtime configuration of the Gyuki Labs bot. No secrets here: the token
+# comes from DISCORD_BOT_TOKEN (environment or git-ignored .env).
+channels:                       # resolved by name at startup
+  bug_reports: bug-reports
+  suggestions: suggestions
+  benchmarks: benchmarks
+  tickets: create-ticket
+  ticket_logs: ticket-logs
+  moderation_logs: moderation-logs
+  hall_of_fame: hall-of-fame
+  leaderboards: leaderboards
+  bot_status: bot-status
+  tester_applications: tester-applications
+  no_xp: [bot-commands, minigames, virtual-economy, casino-games, arcade-chat]
+
+roles:
+  staff: [Administrator, Community Manager, Lead Developer, Developer, Head Moderator, Security Team, Moderator, Trial Moderator, Support Team]
+  moderators: [Administrator, Community Manager, Head Moderator, Security Team, Moderator, Trial Moderator]
+  support: [Support Team, Moderator, Developer, Lead Developer]
+  developers: [Lead Developer, Developer]
+  beta_tester: Beta Tester
+
+xp:
+  per_message: [12, 20]          # random range per counted message
+  cooldown_seconds: 60           # one counted message per user per minute
+  min_length: 8                  # characters (after stripping links/emoji)
+  daily_cap: 1500
+  duplicate_window: 10           # ignore a message identical to one of the last N of that user
+  channel_multipliers:           # helpful places earn more
+    technical-support: 1.5
+    shader-and-pipeline-help: 1.5
+    benchmarks: 1.5
+    bug-reports: 1.5
+  thanks_bonus: 50               # /thanks — once per giver->receiver pair per day
+  award_bonus: 150               # staff /award for great bug reports / help
+  level_roles:                   # cosmetic only (validated: no permissions)
+    1: Member
+    10: Active Member
+    30: Veteran
+
+economy:
+  currency: "VIctory Points"
+  symbol: "VP"
+  daily: 100
+  daily_streak_bonus: 10        # per consecutive day, capped
+  daily_streak_cap: 7
+  start_balance: 0
+  max_balance: 1000000
+  transfers_enabled: false       # no trading between members -> no secondary value
+  shop:                          # cosmetic only, cannot be bought with money
+    - {key: red-badge,    name: "Red accent badge (profile)", price: 500,  type: badge}
+    - {key: steel-badge,  name: "Steel badge (profile)", price: 1500, type: badge}
+    - {key: arcade-legend,name: "Arcade Legend badge",  price: 5000, type: badge}
+
+arcade:
+  minigames_enabled: true
+  trivia_reward: 25
+  game_reward: 20                # tic-tac-toe / connect four win
+  # Casino-style games with free points only (cannot be bought, traded or cashed out).
+  casino_enabled: true
+  casino_channel: casino-games
+  casino_max_bet: 500
+
+starboard:
+  emoji: "⭐"
+  threshold: 5
+  ignore_channels: [rules, announcements, hall-of-fame]
+
+limits:
+  bugreport_per_hour: 3
+  ticket_open_per_user: 2
+  benchmark_per_hour: 10
+  report_per_hour: 5
+
+security:
+  raid_joins: 8                  # joins within raid_window_seconds that trigger raid mode
+  raid_window_seconds: 60
+  new_account_days: 3            # links from younger accounts are blocked (delete + timeout)
+  flood_messages: 6              # messages within flood_window_seconds = flood
+  flood_window_seconds: 8
+  timeout_minutes: 60
+  nuke_actions: 3                # channel/role deletions or bans by one account within the window
+  nuke_window_seconds: 60
+
+feeds:
+  own_repo_minutes: 10             # commits + releases of ImTaneax/VIctory-RTX3050-4gb
+  trackers_minutes: 30             # BuildWatch + PortWatch + releases of top projects
+  own_release_channel: releases
+  own_commit_channel: github-feed
+  tracker_channel: upstream-research
+  news_channel: media
+  fallback_channel: github-feed
+  follow_top_projects: 6
+  buildwatch_url: "https://buildwatch.online/builds.js"
+  portwatch_rss: "https://portwatch-vi.xyz/news/feed.xml"
+  portwatch_exclude_categories: [Leak]

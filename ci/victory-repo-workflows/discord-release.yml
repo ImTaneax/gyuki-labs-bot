@@ -1,0 +1,57 @@
+# Copy to .github/workflows/discord-release.yml in ImTaneax/VIctory-RTX3050-4gb
+# together with discord_notify.py -> .github/scripts/discord_notify.py
+# Secret needed: DISCORD_RELEASE_WEBHOOK (webhook of #releases). Optional variable: DISCORD_RELEASE_ROLE_ID.
+name: Discord release announcement
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag: {description: "Release tag to (re)announce", required: true}
+      force: {description: "Announce even if already announced", type: boolean, default: false}
+permissions:
+  contents: read
+concurrency:
+  group: discord-release-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: .github/scripts}
+      - name: Restore announcement state (duplicate guard)
+        id: state
+        uses: actions/cache/restore@v4
+        with:
+          path: .discord-state
+          key: discord-announced-${{ env.TAG }}
+      - name: Release data and SHA-256 of assets
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          gh api "repos/${{ github.repository }}/releases/tags/$TAG" > release.json
+          mkdir -p assets
+          gh release download "$TAG" --repo "${{ github.repository }}" --pattern "*.exe" --dir assets || true
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          out = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in pathlib.Path("assets").glob("*")}
+          pathlib.Path("sha256.json").write_text(json.dumps(out))
+          print(out)
+          PY
+      - name: Post to Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
+          DISCORD_RELEASE_ROLE_ID: ${{ vars.DISCORD_RELEASE_ROLE_ID }}
+        run: >
+          python3 .github/scripts/discord_notify.py release --release-json release.json
+          --sha256-json sha256.json --state-file .discord-state/announced.txt
+          ${{ inputs.force && '--force' || '' }}
+      - name: Save announcement state
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: .discord-state
+          key: discord-announced-${{ env.TAG }}

@@ -1,0 +1,29 @@
+embeds:
+  - title: "Server Rules"
+    color: primary
+    description: |
+      These rules apply everywhere on this server, including threads, voice, DMs started from here and your profile. Staff may act on behaviour that breaks the spirit of a rule. Discord's [Terms of Service](https://discord.com/terms) and [Community Guidelines](https://discord.com/guidelines) apply too.
+    fields:
+      - name: "1. Be respectful"
+        value: "No harassment, insults, threats, discrimination or hate speech. Disagree with ideas, not with people."
+      - name: "2. No spam or self-promotion"
+        value: "No flooding, mass mentions, chain messages, unsolicited DMs or ads. Server invites only with staff permission."
+      - name: "3. No scams, malware or suspicious links"
+        value: "No phishing, fake giveaways, “free Nitro”, cracked tools or executables from unknown sources. Official downloads come **only** from our GitHub releases."
+      - name: "4. No piracy — no game files"
+        value: "Do not share, request or link game files, dumps, leaked or proprietary assets, or ways to get the game illegally. Do not discuss bypassing copy protection. You need your own legally obtained copy."
+      - name: "5. Protect privacy"
+        value: "Do not post anyone's personal information. Remove usernames, file paths with your real name, IP addresses, keys and tokens from logs and screenshots before posting."
+      - name: "6. Keep content appropriate"
+        value: "No NSFW, gore, extremist or real-world violence content — including memes, avatars and names."
+      - name: "7. Use the right channel"
+        value: "Support questions go to the support forums or a ticket, bugs to bug-reports. Stay on topic in development channels."
+      - name: "8. Honest reports"
+        value: "Post real measurements and real errors. Do not fake benchmarks or impersonate staff or developers."
+      - name: "9. English in public channels"
+        value: "Use English in shared channels so everyone can help. Language channels are open for other languages."
+      - name: "10. Staff decisions"
+        value: "Follow staff instructions. Disagree? Open a ticket — not a public argument. Staff never ask for your password or payment."
+  - title: "Enforcement"
+    color: muted
+    description: "Warning → timeout → kick → ban, depending on severity. Scams, malware, piracy and hate can lead to an immediate ban. Report problems with `/report` or the **Apps → Report message** menu."
