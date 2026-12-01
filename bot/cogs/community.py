@@ -1,6 +1,7 @@
 """Levels/XP, thanks, staff awards, profile, leaderboard, starboard."""
 from __future__ import annotations
 
+import asyncio
 import datetime as dt
 
 import discord
@@ -10,7 +11,23 @@ from discord.ext import commands, tasks
 from glinfra.config import base_name
 
 from ..app import embed, staff_only
-from ..logic.xp import AntiFarm, apply_daily_cap, level_from_xp, reward_roles_for, roll_xp
+from ..logic.xp import AntiFarm, level_from_xp, reward_roles_for, roll_xp
+
+
+PUBLIC_STARBOARD_SOURCES = frozenset({"general", "off-topic", "media"})
+
+def starboard_source_allowed(channel, board, guild) -> bool:
+    """Never copy from private, role-gated, ticket, forum or thread channels."""
+    return (
+        isinstance(channel, discord.TextChannel)
+        and isinstance(board, discord.TextChannel)
+        and channel.id != board.id
+        and base_name(channel.name) in PUBLIC_STARBOARD_SOURCES
+        and not channel.is_nsfw()
+        and not board.is_nsfw()
+        and channel.permissions_for(guild.default_role).view_channel
+        and board.permissions_for(guild.default_role).view_channel
+    )
 
 
 def bar(cur: int, need: int, width: int = 14) -> str:
@@ -23,6 +40,7 @@ class Community(commands.Cog):
         self.bot = bot
         x = bot.cfg["xp"]
         self.farm = AntiFarm(cooldown=x["cooldown_seconds"], min_length=x["min_length"], duplicate_window=x["duplicate_window"])
+        self._starboard_lock = asyncio.Lock()
         self.weekly_leaderboard.start()
 
     def cog_unload(self):
@@ -30,18 +48,15 @@ class Community(commands.Cog):
 
     async def grant_xp(self, member: discord.abc.User, amount: int, reason: str = "") -> None:
         x = self.bot.cfg["xp"]
-        u = await self.bot.db.user(member.id)
-        today = dt.date.today().isoformat()
-        gained = u["xp_today"] if u["xp_day"] == today else 0
-        amount = apply_daily_cap(gained, amount, x["daily_cap"]) if reason == "message" else amount
         if amount <= 0:
             return
-        before, _, _ = level_from_xp(u["xp"])
-        total = u["xp"] + amount
-        await self.bot.db.update_user(member.id, xp=total, xp_day=today, xp_today=gained + amount)
-        after, _, _ = level_from_xp(total)
-        if after > before and isinstance(member, discord.Member):
-            await self.sync_level_roles(member, after)
+        total = await self.bot.db.grant_xp(
+            member.id, amount, dt.datetime.now(dt.timezone.utc).date().isoformat(),
+            x["daily_cap"] if reason == "message" else None,
+        )
+        level, _, _ = level_from_xp(total)
+        if isinstance(member, discord.Member):
+            await self.sync_level_roles(member, level)
 
     async def sync_level_roles(self, member: discord.Member, level: int) -> None:
         wanted = reward_roles_for(level, {int(k): v for k, v in self.bot.cfg["xp"]["level_roles"].items()})
@@ -117,11 +132,10 @@ class Community(commands.Cog):
             await interaction.response.send_message("Pick another member.", ephemeral=True)
             return
         day = dt.date.today().isoformat()
-        exists = await self.bot.db.one("SELECT 1 AS x FROM thanks WHERE giver=? AND receiver=? AND day=?", interaction.user.id, member.id, day)
-        if exists:
+        inserted = await self.bot.db.record_thanks(interaction.user.id, member.id, day)
+        if not inserted:
             await interaction.response.send_message("You already thanked them today. 💙", ephemeral=True)
             return
-        await self.bot.db.run("INSERT INTO thanks VALUES (?,?,?)", interaction.user.id, member.id, day)
         await self.grant_xp(member, self.bot.cfg["xp"]["thanks_bonus"], reason="thanks")
         text = f"{interaction.user.mention} thanked {member.mention}" + (f": {discord.utils.escape_mentions(reason[:200])}" if reason else "")
         await interaction.response.send_message(embed=embed(None, f"🙏 {text}", "success"),
@@ -141,31 +155,32 @@ class Community(commands.Cog):
         if payload.guild_id != self.bot.guild_id or str(payload.emoji) != sb["emoji"]:
             return
         channel = self.bot.get_channel(payload.channel_id)
-        if channel is None or base_name(getattr(channel, "name", "")) in sb["ignore_channels"]:
-            return
-        if await self.bot.db.one("SELECT 1 AS x FROM starboard WHERE message_id=?", payload.message_id):
-            return
-        try:
-            msg = await channel.fetch_message(payload.message_id)
-        except discord.HTTPException:
-            return
-        react = discord.utils.get(msg.reactions, emoji=sb["emoji"])
-        if not react or msg.author.bot:
-            return
-        count = sum([1 async for u in react.users() if u.id != msg.author.id and not u.bot])
-        if count < sb["threshold"]:
-            return
         board = self.bot.channel("hall_of_fame")
-        if not isinstance(board, discord.TextChannel):
+        guild = self.bot.guild
+        if not guild or not starboard_source_allowed(channel, board, guild):
             return
-        e = embed(None, msg.content[:3500] or None, "primary", timestamp=msg.created_at)
-        e.set_author(name=msg.author.display_name, icon_url=msg.author.display_avatar.url)
-        e.add_field(name="Source", value=f"[Jump to message]({msg.jump_url}) in {channel.mention}")
-        image = next((a.url for a in msg.attachments if (a.content_type or "").startswith("image")), None)
-        if image:
-            e.set_image(url=image)
-        posted = await board.send(content=f"⭐ **{count}**", embed=e)
-        await self.bot.db.run("INSERT OR IGNORE INTO starboard VALUES (?,?)", msg.id, posted.id)
+        if base_name(channel.name) in sb["ignore_channels"]:
+            return
+        async with self._starboard_lock:
+            if await self.bot.db.one("SELECT 1 AS x FROM starboard WHERE message_id=?", payload.message_id):
+                return
+            try:
+                msg = await channel.fetch_message(payload.message_id)
+            except discord.HTTPException:
+                return
+            react = discord.utils.get(msg.reactions, emoji=sb["emoji"])
+            if not react or msg.author.bot or msg.webhook_id:
+                return
+            count = sum([1 async for u in react.users() if u.id != msg.author.id and not u.bot])
+            if count < sb["threshold"]:
+                return
+            # Recheck access after network awaits. Link-only avoids duplicating content or attachments.
+            if not starboard_source_allowed(channel, board, guild):
+                return
+            e = embed("Community highlight", "A community-selected public message.", "primary", timestamp=msg.created_at)
+            e.add_field(name="Source", value=f"[Jump to message]({msg.jump_url}) in {channel.mention}")
+            posted = await board.send(content=f"⭐ **{count}**", embed=e, allowed_mentions=discord.AllowedMentions.none())
+            await self.bot.db.run("INSERT OR IGNORE INTO starboard VALUES (?,?)", msg.id, posted.id)
 
     # ---------------------------------------------------------------- weekly leaderboard
     @tasks.loop(time=dt.time(hour=18, minute=7, tzinfo=dt.timezone.utc))

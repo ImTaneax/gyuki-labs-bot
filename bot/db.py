@@ -89,15 +89,41 @@ class DB:
     # ---------------------------------------------------------------- users
     async def user(self, uid: int) -> dict:
         await self.conn.execute("INSERT OR IGNORE INTO users(user_id) VALUES (?)", (uid,))
+        await self.conn.commit()
         row = await self.one("SELECT * FROM users WHERE user_id=?", uid)
         row["badges"] = json.loads(row["badges"])
         return row
 
     async def update_user(self, uid: int, **fields: Any) -> None:
+        allowed = {"xp", "points", "xp_day", "xp_today", "last_daily", "streak", "badges"}
+        if not fields or not set(fields) <= allowed:
+            raise ValueError("Invalid user update fields")
         if "badges" in fields:
             fields["badges"] = json.dumps(sorted(set(fields["badges"])))
         cols = ", ".join(f"{k}=?" for k in fields)
         await self.run(f"UPDATE users SET {cols} WHERE user_id=?", *fields.values(), uid)
+
+    async def grant_xp(self, uid: int, amount: int, day: str, daily_cap: int | None = None) -> int:
+        """Atomic XP increment; a message cap is applied inside the SQL statement."""
+        if amount <= 0 or (daily_cap is not None and daily_cap < 0):
+            raise ValueError("Invalid XP grant")
+        await self.conn.execute("INSERT OR IGNORE INTO users(user_id) VALUES (?)", (uid,))
+        # A CTE is avoided here: all right-hand sides read the old row in SQLite.
+        gained = "(CASE WHEN xp_day=? THEN xp_today ELSE 0 END)"
+        delta = "?" if daily_cap is None else f"min(?, max(0, ? - {gained}))"
+        dargs = (amount,) if daily_cap is None else (amount, daily_cap, day)
+        sql = f"UPDATE users SET xp=xp+{delta}, xp_today={gained}+{delta}, xp_day=? WHERE user_id=? RETURNING xp"
+        async with self.conn.execute(sql, (*dargs, day, *dargs, day, uid)) as cur:
+            row = await cur.fetchone()
+        await self.conn.commit()
+        return int(row["xp"])
+
+    async def record_thanks(self, giver: int, receiver: int, day: str) -> bool:
+        """Unique insert avoids racing duplicate thanks requests."""
+        async with self.conn.execute("INSERT OR IGNORE INTO thanks VALUES (?,?,?)", (giver, receiver, day)) as cur:
+            inserted = cur.rowcount == 1
+        await self.conn.commit()
+        return inserted
 
     async def leaderboard(self, column: str, limit: int = 10) -> list[dict]:
         if column not in ("xp", "points"):

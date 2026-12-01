@@ -18,7 +18,7 @@ PRIVACY = (
     "• Benchmark results you submit (hardware, settings, FPS)\n"
     "• Who thanked whom per day (to prevent abuse)\n\n"
     "**Not stored:** your messages (only checked in memory for spam/XP), IP addresses, e-mail, payment data.\n"
-    "**Purpose:** community features of this server only. No selling, no ads, no AI processing.\n"
+    "**Purpose:** community features of this server only. No selling or ads. Separate optional technical-report exports may be reviewed using AI-assisted diagnostics.\n"
     "**Delete:** `/forgetme` removes your profile data; benchmark results stay anonymised for statistics.\n"
     "Questions: open a ticket."
 )
