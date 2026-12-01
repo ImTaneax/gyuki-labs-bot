@@ -1,22 +1,27 @@
-# systemd unit for a small always-on Linux host (e.g. Oracle Cloud Always Free VM, Raspberry Pi).
-# Install: copy repo to /opt/gyuki-labs-community, create venv, put .env there (chmod 600), then
-#   sudo cp deploy/gyuki-bot.service /etc/systemd/system/ && sudo systemctl enable --now gyuki-bot
 [Unit]
 Description=Gyuki Labs Discord bot
 After=network-online.target
 Wants=network-online.target
 
 [Service]
+Type=simple
 User=gyuki
+Group=gyuki
 WorkingDirectory=/opt/gyuki-labs-community
+EnvironmentFile=/etc/gyuki/bot.env
+Environment=GYUKI_DB=/opt/gyuki-labs-community/data/gyuki.sqlite3
+Environment=PYTHONUNBUFFERED=1
+UnsetEnvironment=DISCORD_API_BASE
 ExecStart=/opt/gyuki-labs-community/.venv/bin/python -m bot
-Restart=always
+Restart=on-failure
 RestartSec=10
+UMask=0077
 NoNewPrivileges=true
 ProtectSystem=strict
-ReadWritePaths=/opt/gyuki-labs-community/data
+ProtectHome=true
 PrivateTmp=true
-MemoryMax=300M
+ReadWritePaths=/opt/gyuki-labs-community/data
+MemoryMax=400M
 CPUQuota=50%
 
 [Install]

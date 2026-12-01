@@ -18,3 +18,6 @@ feeds parsers on real BuildWatch/PortWatch snapshots, GitHub notifier, anti-nuke
 ## Not tested (needs a real member, a second account, or a normal host)
 Button/menu/modal clicks (tickets, role menu, games, appeals), raid/flood/anti-nuke against real traffic (destructive tests
 are not run on the live server), GitHub feeds live, GitHub Actions in the VIctory repo, mobile layout.
+
+## Follow-up CI 46746997033
+45 passed, 1 warning; offline provisioner second run zero changes. Atomic XP / duplicate thanks and public-link-only starboard regressions added. These fixes have not been deployed on a gateway host. Hosting bootstrap hardened in follow-up: no token in cloud-init, no blind updater, restricted service and verified SQLite backup. Host acceptance remains pending.

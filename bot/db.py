@@ -112,10 +112,11 @@ class DB:
         gained = "(CASE WHEN xp_day=? THEN xp_today ELSE 0 END)"
         delta = "?" if daily_cap is None else f"min(?, max(0, ? - {gained}))"
         dargs = (amount,) if daily_cap is None else (amount, daily_cap, day)
-        sql = f"UPDATE users SET xp=xp+{delta}, xp_today={gained}+{delta}, xp_day=? WHERE user_id=? RETURNING xp"
-        async with self.conn.execute(sql, (*dargs, day, *dargs, day, uid)) as cur:
-            row = await cur.fetchone()
+        sql = f"UPDATE users SET xp=xp+{delta}, xp_today={gained}+{delta}, xp_day=? WHERE user_id=?"
+        async with self.conn.execute(sql, (*dargs, day, *dargs, day, uid)):
+            pass
         await self.conn.commit()
+        row = await self.one("SELECT xp FROM users WHERE user_id=?", uid)
         return int(row["xp"])
 
     async def record_thanks(self, giver: int, receiver: int, day: str) -> bool:

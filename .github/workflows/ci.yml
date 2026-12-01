@@ -12,3 +12,8 @@ jobs:
       - run: pip install -r requirements.txt pytest
       - run: python scripts/provision.py --offline
       - run: pytest -q
+      - name: Validate deployment scripts
+        run: |
+          bash -n deploy/oracle-cloud-init.sh
+          sh -n deploy/backup_db.sh
+          if grep -q "PASTE_BOT_TOKEN_HERE\|git pull\|enable --now" deploy/oracle-cloud-init.sh; then exit 1; fi
