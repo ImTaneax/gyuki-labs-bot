@@ -1,5 +1,5 @@
 #!/bin/bash
-# Gyuki Labs bot — one-shot installer for an Oracle Cloud "Always Free" Ubuntu VM.
+# Gyuki Labs bot — one-shot installer for an Oracle Cloud "Always Free" VM (Oracle Linux 8/9 or Ubuntu).
 # Paste this whole file into: Create instance → Show advanced options → Management → "Paste cloud-init script".
 # Replace PASTE_BOT_TOKEN_HERE with the bot token (only here, nowhere else).
 set -euo pipefail
@@ -8,12 +8,19 @@ GUILD_ID="1577164396008837120"
 REPO="https://github.com/ImTaneax/gyuki-labs-bot"
 APP=/opt/gyuki/app
 
-export DEBIAN_FRONTEND=noninteractive
-apt-get update -y
-apt-get install -y python3-venv python3-pip git sqlite3
-id gyuki >/dev/null 2>&1 || useradd -r -m -d /opt/gyuki -s /usr/sbin/nologin gyuki
+if command -v dnf >/dev/null 2>&1; then          # Oracle Linux / RHEL family
+  dnf install -y git sqlite python3.11 python3.11-pip || dnf install -y git sqlite python3 python3-pip
+  PY=$(command -v python3.11 || command -v python3)
+else                                             # Ubuntu / Debian
+  export DEBIAN_FRONTEND=noninteractive
+  apt-get update -y
+  apt-get install -y python3-venv python3-pip git sqlite3
+  PY=$(command -v python3)
+fi
+id gyuki >/dev/null 2>&1 || useradd -r -m -d /opt/gyuki -s /sbin/nologin gyuki
 [ -d "$APP/.git" ] || git clone --depth 1 "$REPO" "$APP"
-python3 -m venv "$APP/.venv"
+git config --system --add safe.directory "$APP"
+"$PY" -m venv "$APP/.venv"
 "$APP/.venv/bin/pip" install -q -r "$APP/requirements.txt"
 mkdir -p "$APP/data" "$APP/backups"
 umask 077
