@@ -3,7 +3,8 @@
 # Paste this whole file into: Create instance → Show advanced options → Management → "Paste cloud-init script".
 # Replace PASTE_BOT_TOKEN_HERE with the bot token (only here, nowhere else).
 set -euo pipefail
-BOT_TOKEN="PASTE_BOT_TOKEN_HERE"
+if [ "${BOT_TOKEN:-PASTE_BOT_TOKEN_HERE}" = "PASTE_BOT_TOKEN_HERE" ] && [ -z "${BOT_TOKEN:-}" ]; then :; fi
+BOT_TOKEN="${BOT_TOKEN:-PASTE_BOT_TOKEN_HERE}"
 GUILD_ID="1577164396008837120"
 REPO="https://github.com/ImTaneax/gyuki-labs-bot"
 APP=/opt/gyuki/app
