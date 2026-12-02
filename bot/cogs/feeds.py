@@ -1,10 +1,11 @@
 """Live feeds: own GitHub repo, other top projects, BuildWatch rankings, PortWatch news.
 
 Polling with conservative intervals (unauthenticated GitHub API: 60 requests/hour).
-State is kept in the database so nothing is posted twice, also across restarts.
+State is kept in the database for duplicate suppression; own releases also check channel history.
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 
@@ -16,7 +17,7 @@ from discord.ext import commands, tasks
 from glinfra import embeds as E
 
 from ..app import embed, staff_only
-from ..logic.feeds import buildwatch_changes, new_items, parse_buildwatch, parse_rss, repo_from_url, top_projects
+from ..logic.feeds import buildwatch_changes, new_items, parse_buildwatch, parse_rss, release_items, repo_from_url, top_projects
 
 log = logging.getLogger("gyuki.feeds")
 UA = {"User-Agent": "gyuki-labs-bot (community feed)", "Accept": "application/vnd.github+json"}
@@ -27,6 +28,8 @@ class Feeds(commands.Cog):
         self.bot = bot
         self.cfg = bot.cfg.get("feeds", {})
         self.session: aiohttp.ClientSession | None = None
+        self._own_lock = asyncio.Lock()
+        self._watch_lock = asyncio.Lock()
         self.own_repo.change_interval(minutes=self.cfg.get("own_repo_minutes", 10))
         self.watchers.change_interval(minutes=self.cfg.get("trackers_minutes", 30))
         self.own_repo.start()
@@ -55,20 +58,59 @@ class Feeds(commands.Cog):
                 return None
             return await r.json(content_type=None) if as_json else await r.text()
 
-    async def send(self, channel_key: str, e: discord.Embed) -> None:
-        # Announcement/forum channels exist only once Community is enabled: fall back to #github-feed.
-        ch = self.bot.channel(channel_key) or self.bot.channel(self.cfg.get("fallback_channel", "github-feed"))
+    async def send(self, channel_key: str, e: discord.Embed, *, own_release: bool = False) -> None:
+        ch = self.bot.channel(channel_key)
+        if own_release:
+            # One designated release channel. Fail closed if its history is unavailable.
+            if not isinstance(ch, discord.TextChannel):
+                raise RuntimeError("Dedicated release channel unavailable")
+            count = 0
+            async for message in ch.history(limit=1001):
+                count += 1
+                if (message.author.bot or message.webhook_id) and (
+                    any(item.url == e.url for item in message.embeds)
+                    or e.url in message.content.replace("<", " ").replace(">", " ").split()
+                ):
+                    return
+            if count > 1000:
+                raise RuntimeError("Release history limit reached; refusing duplicate risk")
+            await ch.send(embed=e, allowed_mentions=discord.AllowedMentions.none())
+            return
+        ch = ch or self.bot.channel(self.cfg.get("fallback_channel", "github-feed"))
         if isinstance(ch, (discord.TextChannel, discord.Thread)):
-            await ch.send(embed=e)
+            await ch.send(embed=e, allowed_mentions=discord.AllowedMentions.none())
         elif isinstance(ch, discord.ForumChannel):
-            await ch.create_thread(name=(e.title or "Update")[:100], embed=e)
+            await ch.create_thread(name=(e.title or "Update")[:100], embed=e,
+                                   allowed_mentions=discord.AllowedMentions.none())
+        else:
+            raise RuntimeError("Feed channel unavailable")
+
+    async def _isolated(self, name, operation, *args, **kwargs):
+        """One broken source must not permanently stop a scheduled feed."""
+        try:
+            await operation(*args, **kwargs)
+            return True
+        except Exception as exc:
+            # Avoid logging untrusted remote payloads, private URLs or credentials.
+            log.warning("Feed %s failed (%s); retry on next cycle", name, type(exc).__name__)
+            return False
 
     # ---------------------------------------------------------------- own repository
     @tasks.loop(minutes=10)
     async def own_repo(self):
-        repo = self.bot.status_data["project"]["repo"]
-        await self.check_releases(repo, self.cfg.get("own_release_channel", "releases"), own=True)
+        async with self._own_lock:
+            repo = self.bot.status_data["project"]["repo"]
+            release_ok = True
+            if self.cfg.get("own_releases_enabled", True):
+                release_ok = await self._isolated("own releases", self.check_releases, repo,
+                                                  self.cfg.get("own_release_channel", "releases"), own=True)
+            commits_ok = await self._isolated("own commits", self.check_commits, repo)
+            return release_ok and commits_ok
+
+    async def check_commits(self, repo):
         commits = await self.get(f"https://api.github.com/repos/{repo}/commits?per_page=10")
+        if commits is None:
+            raise RuntimeError("Commit source unavailable")
         if not commits:
             return
         seen = set(await self.state(f"commits:{repo}", []))
@@ -81,41 +123,53 @@ class Feeds(commands.Cog):
             e = embed(E.truncate(f"🔨 {title}", 256), E.truncate(body.strip(), 600) or None, "steel", url=c["html_url"])
             e.set_author(name=f"{repo} · commit {c['sha'][:7]}")
             await self.send(self.cfg.get("own_commit_channel", "github-feed"), e)
+            seen.add(it["id"])
+            await self.save(f"commits:{repo}", sorted(seen))
         await self.save(f"commits:{repo}", [i["id"] for i in items])
 
     async def check_releases(self, repo: str, channel_key: str, own: bool) -> None:
         rels = await self.get(f"https://api.github.com/repos/{repo}/releases?per_page=5")
+        if rels is None:
+            raise RuntimeError("Release source unavailable")
         if not rels:
             return
-        seen = set(await self.state(f"releases:{repo}", []))
-        items = [{"id": str(r["id"]), "r": r} for r in rels if not r.get("draft")]
-        for it in reversed(new_items(seen, items, first_run_limit=0)):
+        # Separate the old state format, which also marked skipped pre-releases as seen.
+        key = f"stable-releases-v2:{repo}" if own else f"releases:{repo}"
+        previous = await self.state(key, None)
+        items = release_items(rels, own=own)
+        if previous is None and own:
+            # Seed only already announced stable releases, not drafts or pre-releases.
+            # First start is intentionally quiet, preserving the existing behavior.
+            await self.save(key, [i["id"] for i in items])
+            return
+        seen = set(previous or [])
+        fresh = ([i for i in items if i["id"] not in seen]
+                 if previous is not None else new_items(seen, items, first_run_limit=0))
+        for it in reversed(fresh):
             r = it["r"]
-            if own and r.get("prerelease"):
-                continue  # experimental builds are not announced as releases
             e = embed(E.truncate(f"{'🚀' if own else '📦'} {repo.split('/')[1]} {r.get('name') or r['tag_name']}", 256),
                       E.truncate(r.get("body") or "", 900) or None, "primary" if own else "light", url=r["html_url"])
             e.set_author(name=repo)
             if not own:
                 e.set_footer(text="Other project — not made by Gyuki Labs. Download only from the official GitHub page.")
-            await self.send(channel_key, e)
-        await self.save(f"releases:{repo}", [i["id"] for i in items])
+            await self.send(channel_key, e, own_release=own)
+            seen.add(it["id"])
+            await self.save(key, sorted(seen))
+        await self.save(key, [i["id"] for i in items])
 
     # ---------------------------------------------------------------- trackers + other projects
     @tasks.loop(minutes=30)
     async def watchers(self):
-        await self.check_buildwatch()
-        await self.check_portwatch()
+        async with self._watch_lock:
+            build_ok = await self._isolated("BuildWatch", self.check_buildwatch)
+            news_ok = await self._isolated("PortWatch", self.check_portwatch)
+            return build_ok and news_ok
 
     async def check_buildwatch(self):
         js = await self.get(self.cfg.get("buildwatch_url", "https://buildwatch.online/builds.js"), as_json=False)
         if not js:
-            return
-        try:
-            data = parse_buildwatch(js)
-        except ValueError:
-            log.warning("BuildWatch format changed")
-            return
+            raise RuntimeError("BuildWatch source unavailable")
+        data = parse_buildwatch(js)
         old = await self.state("buildwatch", None)
         for ev in buildwatch_changes(old, data):
             p = ev["project"]
@@ -132,17 +186,14 @@ class Feeds(commands.Cog):
         for p in top_projects(data, self.cfg.get("follow_top_projects", 6)):
             repo = repo_from_url(p["url"])
             if repo and repo.lower() != own:
-                await self.check_releases(repo, self.cfg.get("tracker_channel", "upstream-research"), own=False)
+                await self._isolated("upstream releases", self.check_releases,
+                                     repo, self.cfg.get("tracker_channel", "upstream-research"), own=False)
 
     async def check_portwatch(self):
         xml = await self.get(self.cfg.get("portwatch_rss", "https://portwatch-vi.xyz/news/feed.xml"), as_json=False)
         if not xml:
-            return
-        try:
-            items = parse_rss(xml)
-        except Exception:  # malformed XML from a third-party site
-            log.warning("PortWatch feed could not be parsed")
-            return
+            raise RuntimeError("PortWatch source unavailable")
+        items = parse_rss(xml)
         excluded = {c.lower() for c in self.cfg.get("portwatch_exclude_categories", ["Leak"])}
         seen = set(await self.state("portwatch", []))
         for it in reversed(new_items(seen, items, first_run_limit=3)):
@@ -203,9 +254,11 @@ class Feeds(commands.Cog):
     @staff_only("moderators")
     async def feedsync(self, interaction: discord.Interaction):
         await interaction.response.defer(ephemeral=True)
-        await self.own_repo()
-        await self.watchers()
-        await interaction.followup.send("Feeds checked.", ephemeral=True)
+        own_ok = await self.own_repo()
+        watch_ok = await self.watchers()
+        await interaction.followup.send(
+            "Feeds checked." if own_ok and watch_ok else "Some feed sources failed; automatic retry next cycle.",
+            ephemeral=True)
 
 
 async def setup(bot):

@@ -65,3 +65,9 @@ def new_items(seen: set[str], items: list[dict], key: str = "id", first_run_limi
     if not seen:
         return fresh[:first_run_limit]
     return fresh
+
+
+def release_items(releases: list[dict], *, own: bool) -> list[dict]:
+    """Only track eligible releases; a promoted pre-release becomes a new stable item."""
+    return [{"id": str(r["id"]), "r": r} for r in releases
+            if not r.get("draft") and not (own and r.get("prerelease"))]

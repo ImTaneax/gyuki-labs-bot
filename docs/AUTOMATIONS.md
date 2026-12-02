@@ -14,3 +14,6 @@
 | X/Twitter posts | — | — | no free API for reading posts; `/share <link>` posts a rich preview in one click |
 
 All feeds store what they posted in the database → no duplicates across restarts.
+
+## Feed resilience update — 2026-12-02
+Source-side improvements: independent retry boundaries, per-loop locks, no silent successful send to a missing channel, no mentions for automatic feed messages, exact own-release URL deduplication against bot/webhook history, separate stable release state so future promotions can be recognized, and optional feeds.own_releases_enabled=false for a deliberate one-sender cutover. The first run of the new stable state seeds the current eligible releases silently, as the original first-run policy did; it does not backfill releases. History cap fails closed. History matching is not an atomic inter-process lock; do not activate a second sender. These changes require deployment to the existing host; no deployment or continuous runtime is claimed. No new hosting.

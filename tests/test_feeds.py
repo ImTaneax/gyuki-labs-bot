@@ -33,3 +33,12 @@ def test_new_items_and_repo_url():
     assert F.new_items({"1", "2"}, items) == [{"id": "3"}]
     assert F.repo_from_url("https://github.com/ImTaneax/VIctory-RTX3050-4gb") == "ImTaneax/VIctory-RTX3050-4gb"
     assert F.repo_from_url("https://example.com/x") is None
+
+
+def test_release_promotion_is_not_marked_seen_early():
+    pending = {"id": 123, "draft": False, "prerelease": True}
+    draft = {"id": 456, "draft": True}
+    assert F.release_items([pending, draft], own=True) == []
+    promoted = {**pending, "prerelease": False}
+    assert F.release_items([promoted], own=True) == [{"id": "123", "r": promoted}]
+    assert F.release_items([pending], own=False) == [{"id": "123", "r": pending}]
