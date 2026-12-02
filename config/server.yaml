@@ -399,7 +399,7 @@ welcome_screen:
 onboarding:
   enabled: true
   mode: 0              # 0 = default (Onboarding counts default channels only)
-  default_channels: [welcome, rules, announcements, releases, server-guide, faq, known-issues,
+  default_channels: [welcome, rules, announcements, choose-your-roles, releases, server-guide, faq, known-issues,
                      general, technical-support, bug-reports, benchmarks, installation-guide]
   # Discord allows at most 4 questions with in_onboarding: true; the others appear under Channels & Roles.
   prompts:
