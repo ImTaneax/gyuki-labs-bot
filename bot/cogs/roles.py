@@ -41,6 +41,7 @@ class RoleSelect(discord.ui.Select):
         super().__init__(custom_id=f"gl:roles:{group}", placeholder=GROUPS[group], min_values=0, max_values=len(names),
                          options=[discord.SelectOption(label=n, value=n, default=n in current) for n in names])
         self.bot, self.group, self.names = bot, group, names
+        self.selection_snapshot = (current & set(names)) if member is not None else None
 
     async def callback(self, interaction: discord.Interaction):
         await interaction.response.defer(ephemeral=True, thinking=True)
@@ -52,10 +53,14 @@ class RoleSelect(discord.ui.Select):
             try:
                 allowed = set(self_roles()[self.group])
                 chosen = set(self.values)
-                if not chosen <= allowed or not chosen <= set(self.names):
+                if allowed != set(self.names) or not chosen <= allowed:
                     await interaction.followup.send("This menu is outdated. Open a new one.", ephemeral=True)
                     return
                 member = await guild.fetch_member(interaction.user.id)
+                current = {r.name for r in member.roles if r.name in allowed}
+                if self.selection_snapshot is not None and current != self.selection_snapshot:
+                    await interaction.followup.send("Your roles changed since this menu opened. Open a new menu to avoid overwriting them.", ephemeral=True)
+                    return
                 # Resolve every requested role unambiguously, using fresh membership.
                 resolved = {}
                 for name in chosen:
@@ -79,47 +84,24 @@ class RoleSelect(discord.ui.Select):
                 if actual != chosen:
                     await interaction.followup.send("The selected roles could not all be confirmed. Reopen the menu to check.", ephemeral=True)
                     return
+                if self.selection_snapshot is not None:
+                    self.selection_snapshot = actual
             except discord.HTTPException:
                 await interaction.followup.send("Role changes could not be fully confirmed. Reopen the menu or use Channels & Roles.", ephemeral=True)
                 return
         await interaction.followup.send("Roles updated." if add or remove else "No changes.", ephemeral=True)
 
 
-class GroupButton(discord.ui.Button):
-    def __init__(self, bot, group: str, row: int):
-        emoji, label = GROUPS[group].split(" ", 1)
-        super().__init__(label=label, emoji=emoji, style=discord.ButtonStyle.secondary,
-                         custom_id=f"gl:role-group:{group}", row=row)
-        self.bot, self.group = bot, group
-
-    async def callback(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=True, thinking=True)
-        guild = interaction.guild
-        if guild is None or guild.id != self.bot.guild_id:
-            await interaction.followup.send("Role selection is unavailable here.", ephemeral=True)
-            return
-        try:
-            member = await guild.fetch_member(interaction.user.id)
-            names = self_roles()[self.group]
-            if not names or len(names) > 25:
-                await interaction.followup.send("This category is unavailable. Use Channels & Roles.", ephemeral=True)
-                return
-            view = discord.ui.View(timeout=600)
-            select = RoleSelect(self.bot, self.group, names, member)
-            select.custom_id = f"gl:roles:{self.group}:{interaction.id}"
-            view.add_item(select)
-            await interaction.followup.send("Select all that apply; deselect to remove roles in this category.",
-                                            view=view, ephemeral=True)
-        except discord.HTTPException:
-            await interaction.followup.send("Could not load your roles. Use Channels & Roles or try again.", ephemeral=True)
-
-
 class RolePanel(discord.ui.View):
-    """Persistent public category buttons; each opens a private, preselected menu."""
+    """Four persistent public dropdowns; shared options cannot have personal defaults."""
     def __init__(self, bot):
         super().__init__(timeout=None)
-        for row, group in enumerate(GROUPS):
-            self.add_item(GroupButton(bot, group, row))
+        for row, (group, names) in enumerate(self_roles().items()):
+            if not 0 < len(names) <= 25:
+                raise ValueError(f"Invalid role category size: {group}")
+            select = RoleSelect(bot, group, names, None)
+            select.row = row
+            self.add_item(select)
 
 
 class TesterModal(discord.ui.Modal, title="Apply as Beta Tester"):
@@ -187,8 +169,8 @@ class TesterReview(discord.ui.View):
 def role_panel_embed() -> discord.Embed:
     e = embed("Choose your roles", color="primary", description=(
         "Pick your **hardware**, **languages**, **notifications** and optional **fun extras**.\n\n"
-        "Open a category, select everything that fits, and deselect to remove roles. "
-        "Your existing selections are shown in your private menu.\n\n"
+        "Open a menu and select all roles you want to keep in that category. Unselected roles in that category are removed. "
+        "Use `/hardware` for a private menu with your current selections.\n\n"
         "**Alternative:** Server → Channels & Roles → Customize. "
         "Testers: apply with `/tester`."))
     e.set_footer(text=f"Gyuki Labs · {PANEL_MARKER}")
@@ -205,10 +187,13 @@ class Roles(commands.Cog):
     async def hardware(self, interaction: discord.Interaction):
         v = discord.ui.View(timeout=600)
         for group, names in self_roles().items():
-            if names:
-                sel = RoleSelect(self.bot, group, names[:25], interaction.user)
+            if 0 < len(names) <= 25:
+                sel = RoleSelect(self.bot, group, names, interaction.user)
                 sel.custom_id = f"gl:roles:{group}:{interaction.id}"
                 v.add_item(sel)
+        if not v.children:
+            await interaction.response.send_message("Role selection is unavailable. Use Channels & Roles.", ephemeral=True)
+            return
         await interaction.response.send_message("Pick what fits you — changes apply instantly.", view=v, ephemeral=True)
 
     @app_commands.command(description="Apply to become a Beta Tester")
@@ -221,7 +206,7 @@ class Roles(commands.Cog):
         await interaction.response.send_modal(TesterModal(self.bot))
 
     async def post_panel(self):
-        """The panel points to Discord's native Channels & Roles (works even when the bot is offline)."""
+        """Publish the four public dropdowns; keep native Channels & Roles as a fallback."""
         ch = self.bot.channel("choose-your-roles")
         if not isinstance(ch, discord.TextChannel):
             return
