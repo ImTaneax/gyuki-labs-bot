@@ -29,7 +29,7 @@ class Lab(commands.Cog):
             return
         await interaction.response.send_message(embed=embed("Gyuki Lab Workshop",
             "**Lab Credits (LC)** are separate from VP and UnbelievaBoat coins. "
-            "They cannot be wagered, transferred, bought or redeemed.\n"
+            "LC are used only in this hardware tycoon: jobs, puzzles, equipment and income assets. They cannot be wagered, transferred, purchased with real money or redeemed.\n"
             "**/lab work** — choose Render, Compile or Archive (3 total jobs per UTC day).\n"
             "**/lab puzzle** — solve your number sequence; three attempts per day.\n"
             "**/lab shop** — nine active upgrades and six income assets; **/lab buy** — unlock the next tier.\n"

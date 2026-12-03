@@ -50,8 +50,8 @@ OFFLINE_HOURS = 168
 ASSETS = tuple(
     Gear(f"{slot}-{i}", name, slot, i, price, rate)
     for slot, names, prices, rates in (
-        ("node", ("Render Node", "Render Farm", "Gyuki Compute Cluster"), (300, 750, 1800), (8, 25, 65)),
-        ("storage", ("Storage Server", "Archive Center", "Gyuki Data Center"), (240, 600, 1440), (6, 20, 52)),
+        ("node", ("Render Node", "Render Farm", "Gyuki Compute Cluster"), (300, 750, 1800), (15, 60, 160)),
+        ("storage", ("Storage Server", "Archive Center", "Gyuki Data Center"), (240, 600, 1440), (12, 42, 122)),
     )
     for i, (name, price, rate) in enumerate(zip(names, prices, rates), 1)
 )

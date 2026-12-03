@@ -30,7 +30,7 @@ experimental-builds: {t: "Experimental builds", d: "Experimental builds — **no
 technical-documentation: {t: "Technical documentation", d: "Architecture and findings live in the repository: README, docs/architecture.md, docs/findings.md, bench/nightlog.md."}
 arcade-chat: {t: "Arcade", d: "Use /help for public commands. /lab help introduces the hardware workshop; /lab work and /lab puzzle earn separate LC."}
 minigames: {t: "Minigames", d: "Use /trivia, /tictactoe and /connect4. /lab puzzle is a fixed-reward number challenge."}
-virtual-economy: {t: "Virtual economy", d: "VP: /daily, /balance, /shop, /buy. LC: /lab shop, /lab buy, /lab work, /lab inventory, /lab collect. Hardware pays fixed LC/hour even offline (max 117/hour, 7-day cap). No conversion or cash value."}
+virtual-economy: {t: "Virtual economy", d: "VP: /daily, /balance, /shop, /buy. LC: /lab shop, /lab buy, /lab work, /lab inventory, /lab collect. Hardware pays fixed LC/hour even offline (max 282/hour, 7-day cap). No conversion or cash value."}
 casino-games: {t: "Casino games", d: "`/blackjack` · `/roulette` · `/slots` — with free VIctory Points only.\nNo real money, no deposits, no prizes, no cash-out. Odds are fair and shown in each game. Play for fun, take breaks."}
 leaderboards: {t: "Leaderboards", d: "Weekly XP, VP and LC rankings on Sunday. /leaderboard for XP or VP; /lab leaderboard for workshop earnings."}
 bot-commands: {t: "Bot commands", d: "Use /help for the current public command list. /ping checks responsiveness. No XP is earned here."}
