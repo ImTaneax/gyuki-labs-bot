@@ -169,20 +169,47 @@ class Feeds(commands.Cog):
             news_ok = await self._isolated("PortWatch", self.check_portwatch)
             return build_ok and news_ok
 
+    async def send_buildwatch(self, e: discord.Embed) -> None:
+        """Recover safely from partial sends/failed database saves and repeated source transitions."""
+        ch = self.bot.channel(self.cfg.get("tracker_channel", "upstream-research"))
+        if not isinstance(ch, discord.TextChannel):
+            raise RuntimeError("Dedicated BuildWatch channel unavailable")
+        # No fallback to other public channels. Old embeds have no explicit dedup marker,
+        # so match their exact title, project URL and description. Suppress identical
+        # transitions for 48 hours, even if an upstream source briefly oscillates.
+        cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=48)
+        count = 0
+        async for message in ch.history(limit=1001, after=cutoff, oldest_first=False):
+            count += 1
+            if message.author.id == self.bot.user.id and any(
+                (item.title, item.url, item.description) == (e.title, e.url, e.description)
+                for item in message.embeds
+            ):
+                return
+        if count > 1000:
+            raise RuntimeError("BuildWatch history limit reached; refusing duplicate risk")
+        await ch.send(embed=e, allowed_mentions=discord.AllowedMentions.none())
+
     async def check_buildwatch(self):
         js = await self.get(self.cfg.get("buildwatch_url", "https://buildwatch.online/builds.js"), as_json=False)
         if not js:
             raise RuntimeError("BuildWatch source unavailable")
         data = parse_buildwatch(js)
+        if not isinstance(data.get("projects"), list) or not data["projects"]:
+            raise RuntimeError("BuildWatch project snapshot empty or invalid")
         old = await self.state("buildwatch", None)
         for ev in buildwatch_changes(old, data):
             p = ev["project"]
-            text = {"new": f"New project on BuildWatch: **{p['name']}** by {p.get('author', '?')}",
-                    "status": f"**{p['name']}** status: {ev['from']} → **{p.get('status')}**",
-                    "score": f"**{p['name']}** score: {ev['from']} → **{p.get('score')}**"}[ev["kind"]]
-            e = embed("📡 BuildWatch update", text + (f"\n{E.truncate(p.get('desc', ''), 300)}" if ev["kind"] == "new" else ""),
-                      "light", url=p["url"])
-            await self.send(self.cfg.get("tracker_channel", "upstream-research"), e)
+            # Do not eagerly evaluate transition fields for new-project events.
+            if ev["kind"] == "new":
+                text = f"New project on BuildWatch: **{p['name']}** by {p.get('author', '?')}\n{E.truncate(p.get('desc', ''), 300)}"
+            elif ev["kind"] in {"status", "score"}:
+                field = ev["kind"]
+                text = f"**{p['name']}** {field}: {ev['from']} → **{p.get(field)}**"
+            else:
+                raise ValueError("Unknown BuildWatch event")
+            e = embed("📡 BuildWatch update", text, "light", url=p["url"])
+            await self.send_buildwatch(e)
         await self.save("buildwatch", {"projects": [{k: p.get(k) for k in ("url", "name", "status", "score")}
                                                     for p in data.get("projects", [])]})
         # Follow releases of the best-rated other projects.
