@@ -231,7 +231,7 @@ class Arcade(commands.Cog):
     @app_commands.command(description="Cosmetic badges you can unlock with points")
     async def shop(self, interaction: discord.Interaction):
         lines = [f"`{i['key']}` — **{i['name']}** · {i['price']:,} {self.eco['symbol']}" for i in self.eco["shop"]]
-        await interaction.response.send_message(embed=embed("Shop (cosmetic only)", "\n".join(lines) + "\n\nUse `/buy`.", "light"),
+        await interaction.response.send_message(embed=embed("Shop (cosmetic only)", "\n".join(lines) + "\n\nUse `/buy`. For functional hardware upgrades, see `/lab shop` (separate Lab Credits).", "light"),
                                                 ephemeral=True)
 
     @app_commands.command(description="Unlock a cosmetic badge")

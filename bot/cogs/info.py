@@ -73,6 +73,7 @@ class Info(commands.Cog):
         e.add_field(name="Testing", value="`/benchmark submit` `/benchmark list` `/compatibility` `/hardware` `/tester`", inline=False)
         e.add_field(name="Community", value="`/profile` `/rank` `/leaderboard` `/thanks` `/suggest` `/report`", inline=False)
         e.add_field(name="Arcade", value="`/daily` `/balance` `/shop` `/trivia` `/tictactoe` `/connect4` `/coinflip` `/dice`\nCasino (free points): `/blackjack` `/roulette` `/slots`", inline=False)
+        e.add_field(name="Lab Workshop", value="**/lab help** · **/lab work** · **/lab puzzle** · **/lab shop** · **/lab buy** · **/lab inventory** · **/lab leaderboard** — separate non-wagering Lab Credits", inline=False)
         e.add_field(name="Privacy", value="`/privacy` — what is stored and how to delete it", inline=False)
         await interaction.response.send_message(embed=e, ephemeral=True)
 

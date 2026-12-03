@@ -9,6 +9,8 @@ from typing import Any
 
 import aiosqlite
 
+from .logic.lab import SCHEMA as LAB_SCHEMA
+
 SCHEMA = """
 PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS users (
@@ -65,7 +67,7 @@ class DB:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.conn = await aiosqlite.connect(self.path)
         self.conn.row_factory = aiosqlite.Row
-        await self.conn.executescript(SCHEMA)
+        await self.conn.executescript(SCHEMA + LAB_SCHEMA)
         await self.conn.commit()
 
     async def close(self) -> None:
@@ -133,6 +135,7 @@ class DB:
 
     async def delete_user_data(self, uid: int) -> None:
         """Right to erasure: remove a member's stored data (benchmarks are anonymised)."""
+        await self.conn.execute("DELETE FROM lab_players WHERE user_id=?", (uid,))
         await self.conn.execute("DELETE FROM users WHERE user_id=?", (uid,))
         await self.conn.execute("DELETE FROM thanks WHERE giver=? OR receiver=?", (uid, uid))
         await self.conn.execute("UPDATE benchmarks SET user_id=0 WHERE user_id=?", (uid,))

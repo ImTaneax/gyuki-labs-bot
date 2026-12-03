@@ -13,13 +13,13 @@ from ..app import embed, staff_only
 
 PRIVACY = (
     "**What the Gyuki Labs bot stores**\n"
-    "• Your Discord user ID with your XP, points, daily streak and unlocked badges\n"
+    "• Your Discord user ID with your XP, points, daily streak and unlocked badges; Lab Credits, equipment and daily workshop/puzzle counts\n"
     "• Tickets, bug reports and tester applications you submit (text you entered, sanitised)\n"
     "• Benchmark results you submit (hardware, settings, FPS)\n"
     "• Who thanked whom per day (to prevent abuse)\n\n"
     "**Not stored:** your messages (only checked in memory for spam/XP), IP addresses, e-mail, payment data.\n"
     "**Purpose:** community features of this server only. No selling or ads. Separate optional technical-report exports may be reviewed using AI-assisted diagnostics.\n"
-    "**Delete:** `/forgetme` removes your profile data; benchmark author links are removed. Tickets, moderation records, Discord messages, backups and Git history need a staff request.\n"
+    "**Delete:** `/forgetme` removes your profile and Lab Workshop data; benchmark author links are removed. Tickets, moderation records, Discord messages, backups and Git history need a staff request.\n"
     "Questions: open a ticket. The optional GitHub reporting bridge has a separate consent and deletion process."
 )
 
