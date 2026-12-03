@@ -1,6 +1,8 @@
 """Private support tickets as private threads (no extra channels, no third-party bot)."""
 from __future__ import annotations
 
+import asyncio
+import logging
 import discord
 from discord import app_commands
 from discord.ext import commands
@@ -12,6 +14,7 @@ from ..db import now
 from ..logic.tickets import CATEGORIES, STATUS_LABELS, can_transition
 
 PANEL_MARKER = "gl-ticket-panel"
+log = logging.getLogger(__name__)
 
 
 class TicketModal(discord.ui.Modal):
@@ -69,39 +72,61 @@ class TicketControls(discord.ui.View):
 class Tickets(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+        self._open_lock = asyncio.Lock()
         bot.add_view(PanelView(self))
         bot.add_view(TicketControls(self))
 
     async def open_ticket(self, interaction, category, hardware, release, problem):
         bot, user = self.bot, interaction.user
-        open_count = await bot.db.one("SELECT COUNT(*) AS n FROM tickets WHERE user_id=? AND status!='closed'", user.id)
-        if open_count["n"] >= bot.cfg["limits"]["ticket_open_per_user"]:
-            await interaction.response.send_message("You already have open tickets. Please continue there.", ephemeral=True)
-            return
-        ch = bot.channel("tickets")
-        if not isinstance(ch, discord.TextChannel):
-            await interaction.response.send_message("The ticket channel is not set up yet.", ephemeral=True)
-            return
         await interaction.response.defer(ephemeral=True, thinking=True)
-        tid = await bot.db.run("INSERT INTO tickets(user_id, category, opened_at) VALUES (?,?,?)", user.id, category, now())
-        emoji, label = CATEGORIES[category]
-        thread = await ch.create_thread(name=f"ticket-{tid:04d}-{label}"[:100], type=discord.ChannelType.private_thread,
-                                        invitable=False, auto_archive_duration=10080)
-        await bot.db.run("UPDATE tickets SET thread_id=? WHERE id=?", thread.id, tid)
-        await thread.add_user(user)
-        names = (user.name, user.display_name)
-        e = embed(f"{emoji} Ticket #{tid:04d} — {label}", sanitize(problem, names)[:4000], "primary")
-        if hardware:
-            e.add_field(name="Hardware & system", value=sanitize(hardware, names)[:1024], inline=False)
-        if release:
-            e.add_field(name="Release & settings", value=sanitize(release, names)[:1024], inline=False)
-        e.add_field(name="Status", value=STATUS_LABELS["open"], inline=True)
-        e.add_field(name="Next step", value="Add screenshots or logs here (remove personal paths and names first). "
-                                            "Support will answer in this private thread.", inline=False)
-        support = bot.role("Support Team")
-        await thread.send(content=f"{user.mention}" + (f" {support.mention}" if support else ""), embed=e,
-                          view=TicketControls(self),
-                          allowed_mentions=discord.AllowedMentions(users=[user], roles=[support] if support else []))
+        if interaction.guild_id != bot.guild_id or category not in CATEGORIES:
+            await interaction.followup.send("Ticket creation is unavailable here.", ephemeral=True)
+            return
+        async with self._open_lock:
+            open_count = await bot.db.one("SELECT COUNT(*) AS n FROM tickets WHERE user_id=? AND status!='closed'", user.id)
+            if open_count["n"] >= bot.cfg["limits"]["ticket_open_per_user"]:
+                await interaction.followup.send("You already have open tickets. Please continue there.", ephemeral=True)
+                return
+            ch = bot.channel("tickets")
+            if not isinstance(ch, discord.TextChannel):
+                await interaction.followup.send("The ticket channel is not set up yet.", ephemeral=True)
+                return
+            perms = ch.permissions_for(interaction.guild.me)
+            if not (perms.view_channel and perms.create_private_threads and perms.send_messages_in_threads and perms.manage_threads):
+                await interaction.followup.send("Private ticket creation is unavailable. Please contact support privately.", ephemeral=True)
+                return
+            tid = None
+            thread = None
+            try:
+                tid = await bot.db.run("INSERT INTO tickets(user_id, category, opened_at) VALUES (?,?,?)", user.id, category, now())
+                emoji, label = CATEGORIES[category]
+                thread = await ch.create_thread(name=f"ticket-{tid:04d}-{label}"[:100], type=discord.ChannelType.private_thread,
+                                                invitable=False, auto_archive_duration=10080)
+                await bot.db.run("UPDATE tickets SET thread_id=? WHERE id=?", thread.id, tid)
+                if thread.type != discord.ChannelType.private_thread or thread.invitable:
+                    raise RuntimeError("Private thread verification failed")
+                await thread.add_user(user)
+                names = (user.name, user.display_name)
+                e = embed(f"{emoji} Ticket #{tid:04d} — {label}", sanitize(problem, names)[:4000], "primary")
+                if hardware:
+                    e.add_field(name="Hardware & system", value=sanitize(hardware, names)[:1024], inline=False)
+                if release:
+                    e.add_field(name="Release & settings", value=sanitize(release, names)[:1024], inline=False)
+                e.add_field(name="Status", value=STATUS_LABELS["open"], inline=True)
+                e.add_field(name="Next step", value="Review logs and screenshots for personal data before posting. Authorized staff can access this private thread.", inline=False)
+                await thread.send(content=user.mention, embed=e, view=TicketControls(self),
+                                  allowed_mentions=discord.AllowedMentions(users=[user]))
+            except Exception as exc:
+                log.warning("Ticket creation failed (%s)", type(exc).__name__)
+                if thread is not None:
+                    try:
+                        await thread.edit(archived=True, locked=True)
+                    except discord.HTTPException:
+                        log.warning("Incomplete ticket could not be archived")
+                if tid is not None:
+                    await bot.db.run("UPDATE tickets SET status='closed', closed_at=? WHERE id=?", now(), tid)
+                await interaction.followup.send("Ticket setup failed. Please try again or contact support privately.", ephemeral=True)
+                return
         await interaction.followup.send(f"Your private ticket is open: {thread.mention}", ephemeral=True)
 
     async def close_ticket(self, interaction: discord.Interaction):
@@ -168,10 +193,10 @@ class Tickets(commands.Cog):
         if not isinstance(ch, discord.TextChannel):
             return
         e = embed("🛟 Private support ticket", color="primary", description=(
-            "Choose a category below. A **private thread** opens that only you and the support team can see.\n\n"
+            "Choose a category below. A **private thread** opens that you and authorized staff can access.\n\n"
             "Before opening a ticket, please check `/faq`, `/knownissues` and #troubleshooting.\n"
             "Public questions help others too — use #technical-support when it's not private.\n\n"
-            "-# No reaction to the menu? The bot is restarting — please post in #technical-support instead."))
+            "-# No reaction to the menu? Use /ticket open or contact support privately. Do not post private information in public channels."))
         e.set_footer(text=f"Gyuki Labs · {PANEL_MARKER}")
         async for m in ch.history(limit=30):
             if m.author == self.bot.user and m.embeds and PANEL_MARKER in (m.embeds[0].footer.text or ""):

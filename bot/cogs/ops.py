@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import asyncio
 import platform
 import logging
 import math
@@ -13,6 +14,7 @@ from discord.ext import commands, tasks
 
 from ..app import embed, staff_only
 from ..logic.command_guide import guide_fields, WORKSHOP
+from ..logic.backup import snapshot
 
 log = logging.getLogger(__name__)
 
@@ -23,6 +25,7 @@ GUIDE_TARGETS = (
     (1577171857831108710, 1577891323875426399, 'arcade-guide-minigames-v1', 'arcade'),
     (1577171858883616780, 1577891328006823966, 'arcade-guide-virtual-economy-v1', 'arcade'),
     (1577171864479076404, 1577891331886289030, 'arcade-guide-leaderboards-v1', 'arcade'),
+    (1577171867347976266, 1577891335552368812, 'arcade-guide-community-events-v1', 'events'),
 )
 
 PRIVACY = (
@@ -41,12 +44,28 @@ PRIVACY = (
 class Ops(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+        self.backup_status = 'Not checked yet'
+        self.backup_loop.start()
         self.heartbeat.start()
         self.sync_guides.start()
 
     def cog_unload(self):
+        self.backup_loop.cancel()
         self.heartbeat.cancel()
         self.sync_guides.cancel()
+
+    @tasks.loop(hours=24)
+    async def backup_loop(self):
+        try:
+            self.backup_status = await asyncio.to_thread(snapshot, self.bot.db.path)
+        except Exception as exc:
+            self.backup_status = "FAILED (" + type(exc).__name__ + ")"
+            log.warning("Local database backup failed (%s)", type(exc).__name__)
+        self.backup_status += " · " + dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
+
+    @backup_loop.before_loop
+    async def _wait_backup(self):
+        await self.bot.wait_until_ready()
 
     @app_commands.command(description="Check if the Gyuki Labs bot responds")
     @app_commands.checks.cooldown(1, 10)
@@ -78,6 +97,9 @@ class Ops(commands.Cog):
                     e.clear_fields()
                     for group, value in guide_fields(names):
                         e.add_field(name=group, value=value, inline=False)
+                elif kind == "events":
+                    e.clear_fields()
+                    e.add_field(name="Event calendar", value="Use /events or the native Discord Events tab for visible upcoming events. Discord handles RSVPs and event notifications.", inline=False)
                 else:
                     # Preserve original channel-specific rules and vendor information.
                     fields = [f for f in e.fields if f.name != "Lab Workshop"]
@@ -116,6 +138,7 @@ class Ops(commands.Cog):
         if feeds:
             entries = [f"{k}: {v}" for k, v in feeds.health.items()]
             e.add_field(name="Feed checks", value="\n".join(entries)[:1024] or "Not checked yet", inline=False)
+        e.add_field(name="Local backup", value=self.backup_status, inline=False)
         e.add_field(name="Uptime", value=f"{up // 3600} h {up % 3600 // 60} min")
         e.add_field(name="Python / discord.py", value=f"{platform.python_version()} / {discord.__version__}")
         e.add_field(name="Records", value=" · ".join(f"{k}: {v}" for k, v in counts.items()), inline=False)

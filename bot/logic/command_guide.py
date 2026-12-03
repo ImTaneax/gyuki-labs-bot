@@ -42,7 +42,7 @@ WORKSHOP = (
     "or solve a number sequence with /lab puzzle. /lab shop shows nine GPU, CPU and SSD upgrades and six passive income assets; "
     "/lab buy unlocks tiers in order. /lab inventory shows your gear and limits. "
     "/lab leaderboard ranks lifetime earned LC. /lab collect settles fixed hourly LC (up to 7 days); gear increases matching job rewards. "
-    "no wagering, transfer, cash value, paid access or real prizes. /lab help explains the rules."
+    "No wagering, transfer, cash value, paid access or real prizes. /lab help explains the rules."
 )
 
 
