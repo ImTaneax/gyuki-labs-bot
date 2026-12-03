@@ -404,7 +404,8 @@ onboarding:
   enabled: true
   mode: 0              # 0 = default (Onboarding counts default channels only)
   default_channels: [welcome, rules, announcements, choose-your-roles, releases, server-guide, faq, known-issues,
-                     general, technical-support, bug-reports, benchmarks, installation-guide]
+                     general, technical-support, bug-reports, benchmarks, installation-guide,
+                     create-ticket, troubleshooting, solved-problems, crash-reports, shader-and-pipeline-help]
   # Discord allows at most 4 questions with in_onboarding: true; the others appear under Channels & Roles.
   prompts:
     - title: "What brings you here?"

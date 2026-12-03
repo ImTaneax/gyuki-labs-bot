@@ -128,6 +128,12 @@ class Tickets(commands.Cog):
                 await interaction.followup.send("Ticket setup failed. Please try again or contact support privately.", ephemeral=True)
                 return
         await interaction.followup.send(f"Your private ticket is open: {thread.mention}", ephemeral=True)
+        intake = bot.get_cog("TicketIntake")
+        if intake is not None:
+            try:
+                await intake.scan_once()
+            except Exception as exc:
+                log.warning("Ticket notification scan failed (%s); periodic reconciliation will retry", type(exc).__name__)
 
     async def close_ticket(self, interaction: discord.Interaction):
         row = await self.bot.db.one("SELECT * FROM tickets WHERE thread_id=?", interaction.channel.id)
