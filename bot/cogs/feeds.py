@@ -167,7 +167,8 @@ class Feeds(commands.Cog):
         async with self._watch_lock:
             build_ok = await self._isolated("BuildWatch", self.check_buildwatch)
             news_ok = await self._isolated("PortWatch", self.check_portwatch)
-            return build_ok and news_ok
+            tracker_ok = await self._isolated("PortWatch CGBJ", self.check_portwatch_tracker)
+            return build_ok and news_ok and tracker_ok
 
     async def send_buildwatch(self, e: discord.Embed) -> None:
         """Recover safely from partial sends/failed database saves and repeated source transitions."""
@@ -219,6 +220,33 @@ class Feeds(commands.Cog):
             if repo and repo.lower() != own:
                 await self._isolated("upstream releases", self.check_releases,
                                      repo, self.cfg.get("tracker_channel", "upstream-research"), own=False)
+
+    async def check_portwatch_tracker(self):
+        """Track the requested CGBJ record; publish only substantive tracker changes."""
+        data = await self.get("https://portwatch-vi.xyz/data/tracker.json")
+        if not isinstance(data, dict) or not isinstance(data.get("efforts"), list):
+            raise RuntimeError("PortWatch tracker unavailable")
+        matches = [p for p in data["efforts"] if isinstance(p, dict) and p.get("id") == "cgbj"]
+        if len(matches) != 1 or not isinstance(matches[0].get("gta"), dict):
+            raise RuntimeError("CGBJ tracker record unavailable")
+        p = matches[0]
+        fields = ("world", "playable", "story", "render", "fps", "stability")
+        def scalar(v):
+            return v if type(v) in (int, float) and 0 <= v <= 1000 else None
+        current = {k: scalar(p["gta"].get(k)) for k in fields}
+        current["removed"] = bool(p.get("nuked"))
+        if all(current[k] is None for k in fields):
+            raise RuntimeError("CGBJ tracker metrics unavailable")
+        old = await self.state("portwatch-cgbj-v1", None)
+        if isinstance(old, dict):
+            changes = [f"**{k}**: {old.get(k)} → {current[k]}" for k in current
+                       if old.get(k) != current[k]]
+            if changes:
+                e = embed("PortWatch · CGBJ tracker update",
+                          "\n".join(changes) + "\nThird-party tracker data; not a Gyuki Labs benchmark.",
+                          "light", url="https://portwatch-vi.xyz/#effort-cgbj")
+                await self.send_buildwatch(e)
+        await self.save("portwatch-cgbj-v1", current)
 
     async def check_portwatch(self):
         xml = await self.get(self.cfg.get("portwatch_rss", "https://portwatch-vi.xyz/news/feed.xml"), as_json=False)

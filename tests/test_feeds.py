@@ -99,3 +99,38 @@ def test_buildwatch_poll_dedup_after_failed_save(monkeypatch):
             await f.check_buildwatch()
 
     asyncio.run(scenario())
+
+
+def test_portwatch_cgbj_tracker_only_changes():
+    import asyncio
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from bot.cogs.feeds import Feeds
+
+    async def scenario():
+        f = Feeds.__new__(Feeds)
+        current = {"efforts": [{"id": "cgbj", "gta": {"fps": 25, "story": 0.8, "stability": 0.85}}]}
+        f.get = AsyncMock(return_value=current)
+        state = {}
+        async def read(key, default):
+            return state.get(key, default)
+        async def save(key, value):
+            state[key] = value
+        f.state, f.save = read, save
+        f.send_buildwatch = AsyncMock()
+        await f.check_portwatch_tracker()
+        await f.check_portwatch_tracker()
+        assert f.send_buildwatch.await_count == 0
+        current["efforts"][0]["gta"]["fps"] = 27
+        await f.check_portwatch_tracker()
+        await f.check_portwatch_tracker()
+        assert f.send_buildwatch.await_count == 1
+        e = f.send_buildwatch.call_args.args[0]
+        assert "25 → 27" in e.description
+        assert e.url == "https://portwatch-vi.xyz/#effort-cgbj"
+        current["efforts"] = []
+        import pytest
+        with pytest.raises(RuntimeError, match="CGBJ tracker record unavailable"):
+            await f.check_portwatch_tracker()
+        assert state["portwatch-cgbj-v1"]["fps"] == 27
+    asyncio.run(scenario())
