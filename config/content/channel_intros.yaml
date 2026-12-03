@@ -25,15 +25,15 @@ graphics-settings: {t: "Graphics settings", d: "Settings, upscaling, frame gener
 controller-and-keyboard: {t: "Controller & keyboard", d: "Input devices and key bindings."}
 dev-discussion: {t: "Dev discussion", d: "Technical discussion about the code. Link commits/lines, stay technical, credit other projects."}
 upstream-research: {t: "Upstream research", d: "Releases of other top projects and BuildWatch changes are posted here automatically. Always credit the original authors."}
-github-feed: {t: "GitHub feed", d: "Commits, issues and pull requests from the VIctory-RTX3050-4gb repository (automatic)."}
+github-feed: {t: "GitHub feed", d: "Automatic commits from VIctory-RTX3050-4gb. Release announcements are in releases. Staff can check source status with /botstatus."}
 experimental-builds: {t: "Experimental builds", d: "Experimental builds — **not releases**, may break. Get pinged: **Experimental Builds** role."}
 technical-documentation: {t: "Technical documentation", d: "Architecture and findings live in the repository: README, docs/architecture.md, docs/findings.md, bench/nightlog.md."}
-arcade-chat: {t: "Arcade", d: "Chat for arcade players. Commands: `/daily` `/balance` `/shop` `/trivia` `/tictactoe` `/connect4`."}
-minigames: {t: "Minigames", d: "`/trivia` · `/tictactoe @member` · `/connect4 @member` · `/coinflip` · `/dice`. Wins give free points."}
-virtual-economy: {t: "VIctory Points", d: "Free points for fun: `/daily`, `/balance`, `/shop`, `/buy`, `/leaderboard board:Points`.\nThey can't be bought, traded or cashed out and have no real value."}
+arcade-chat: {t: "Arcade", d: "Use /help for public commands. /lab help introduces the hardware workshop; /lab work and /lab puzzle earn separate LC."}
+minigames: {t: "Minigames", d: "Use /trivia, /tictactoe and /connect4. /lab puzzle is a fixed-reward number challenge."}
+virtual-economy: {t: "Virtual economy", d: "VP: /daily, /balance, /shop, /buy. Workshop: /lab shop, /lab buy, /lab inventory and /lab work. LC, VP and UnbelievaBoat coins are separate, non-transferable and have no cash value."}
 casino-games: {t: "Casino games", d: "`/blackjack` · `/roulette` · `/slots` — with free VIctory Points only.\nNo real money, no deposits, no prizes, no cash-out. Odds are fair and shown in each game. Play for fun, take breaks."}
-leaderboards: {t: "Leaderboards", d: "Weekly top members by level and points (every Sunday). Anytime: `/leaderboard`."}
-bot-commands: {t: "Bot commands", d: "Use bot commands here. No XP is given in this channel. Start with `/help`."}
+leaderboards: {t: "Leaderboards", d: "Weekly XP, VP and LC rankings on Sunday. /leaderboard for XP or VP; /lab leaderboard for workshop earnings."}
+bot-commands: {t: "Bot commands", d: "Use /help for the current public command list. /ping checks responsiveness. No XP is earned here."}
 community-events: {t: "Community events", d: "Event chat. Schedule: the server's **Events** tab. Get pinged: **Event Notifications**."}
 giveaways: {t: "Giveaways", d: "Free giveaways run by staff only. Never pay to enter. Staff never DM you first about prizes. Get pinged: **Giveaways** role."}
 staff-chat: {t: "Staff chat", d: "Private staff coordination. Useful: `/botstatus`, `/cases`, `/moderation-stats`, `/ticket status`."}
@@ -41,7 +41,7 @@ moderation: {t: "Moderation", d: "Appeals arrive here with **Overturn / Uphold**
 moderation-logs: {t: "Moderation log", d: "Every automatic and manual case (#number, rule, action, system). Do not delete."}
 security-alerts: {t: "Security alerts", d: "Raid detection, spam, new-account links, doxxing removals, AutoMod alerts. Buttons: **Ban** / **Remove timeout**."}
 ticket-logs: {t: "Ticket log", d: "Closed tickets (metadata only — conversations stay in their private threads)."}
-bot-status: {t: "Bot status", d: "Daily health report and command errors of the Gyuki Labs bot."}
+bot-status: {t: "Bot status", d: "Daily health reports, feed-check status and command errors. /botstatus is staff-only; /ping checks responsiveness."}
 tester-applications: {t: "Tester applications", d: "`/tester` applications with **Approve / Decline**. Approval grants Beta Tester."}
 incident-reports: {t: "Incident reports", d: "Write down security incidents: what happened, when, impact, actions, follow-ups."}
 release-management: {t: "Release management", d: "Plan releases. Public announcement happens automatically when the GitHub release is published (not pre-releases)."}

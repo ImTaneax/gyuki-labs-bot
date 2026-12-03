@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import datetime as dt
+import logging
 
 import discord
 from discord import app_commands
@@ -13,6 +14,8 @@ from glinfra.config import base_name
 from ..app import embed, staff_only
 from ..logic.xp import AntiFarm, level_from_xp, reward_roles_for, roll_xp
 
+
+log = logging.getLogger(__name__)
 
 PUBLIC_STARBOARD_SOURCES = frozenset({"general", "off-topic", "media"})
 
@@ -185,11 +188,17 @@ class Community(commands.Cog):
     # ---------------------------------------------------------------- weekly leaderboard
     @tasks.loop(time=dt.time(hour=18, minute=7, tzinfo=dt.timezone.utc))
     async def weekly_leaderboard(self):
-        if dt.date.today().weekday() != 6:  # Sundays
+        if dt.datetime.now(dt.timezone.utc).weekday() != 6:  # Sundays
             return
         ch = self.bot.channel("leaderboards")
         if isinstance(ch, discord.TextChannel):
-            await ch.send(embeds=[await self.leaderboard_embed("xp"), await self.leaderboard_embed("points")])
+            try:
+                from ..logic.lab import LabStore
+                rows = await LabStore(self.bot.db.path).leaderboard()
+                lab = embed("Workshop leaderboard", "\n".join(f"{i}. <@{uid}> — {earned:,} LC" for i, (uid, earned) in enumerate(rows, 1)) or "No entries yet.")
+                await ch.send(embeds=[await self.leaderboard_embed("xp"), await self.leaderboard_embed("points"), lab], allowed_mentions=discord.AllowedMentions.none())
+            except Exception as exc:
+                log.warning("Weekly leaderboard failed (%s); next scheduled run remains active", type(exc).__name__)
 
     @weekly_leaderboard.before_loop
     async def _wait(self):

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import datetime as dt
 import platform
+import logging
+import math
 import time
 
 import discord
@@ -10,6 +12,18 @@ from discord import app_commands
 from discord.ext import commands, tasks
 
 from ..app import embed, staff_only
+from ..logic.command_guide import guide_fields, WORKSHOP
+
+log = logging.getLogger(__name__)
+
+# Existing bot-authored, owner-approved managed guides. No new posts or permission changes.
+GUIDE_TARGETS = (
+    (1577171866341085224, 1577886302962188289, 'public-command-guide-v2', 'commands'),
+    (1577171856354574349, 1577891320637161647, 'arcade-guide-arcade-chat-v1', 'arcade'),
+    (1577171857831108710, 1577891323875426399, 'arcade-guide-minigames-v1', 'arcade'),
+    (1577171858883616780, 1577891328006823966, 'arcade-guide-virtual-economy-v1', 'arcade'),
+    (1577171864479076404, 1577891331886289030, 'arcade-guide-leaderboards-v1', 'arcade'),
+)
 
 PRIVACY = (
     "**What the Gyuki Labs bot stores**\n"
@@ -28,9 +42,57 @@ class Ops(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.heartbeat.start()
+        self.sync_guides.start()
 
     def cog_unload(self):
         self.heartbeat.cancel()
+        self.sync_guides.cancel()
+
+    @app_commands.command(description="Check if the Gyuki Labs bot responds")
+    @app_commands.checks.cooldown(1, 10)
+    async def ping(self, interaction: discord.Interaction):
+        latency = self.bot.latency
+        label = f"{latency*1000:.0f} ms" if math.isfinite(latency) else "not measured"
+        await interaction.response.send_message(f"Gyuki Labs is responding. Gateway latency: {label}.", ephemeral=True)
+
+    @tasks.loop(hours=6)
+    async def sync_guides(self):
+        names = {cmd.qualified_name for cmd in self.bot.tree.walk_commands()
+                 if isinstance(cmd, app_commands.Command)}
+        if not {"lab help", "lab shop", "ping"} <= names:
+            return
+        for cid, mid, key, kind in GUIDE_TARGETS:
+            try:
+                ch = self.bot.get_channel(cid)
+                if not isinstance(ch, discord.TextChannel) or ch.guild.id != self.bot.guild_id:
+                    continue
+                m = await ch.fetch_message(mid)
+                if m.author.id != self.bot.user.id or len(m.embeds) != 1:
+                    continue
+                old = m.embeds[0]
+                if old.footer.text != "Gyuki Labs | " + key:
+                    continue
+                e = discord.Embed.from_dict(old.to_dict())
+                if kind == "commands":
+                    e.description = "Public Gyuki Labs commands. Select the correct app in the Discord picker. UnbelievaBoat is separate. Use /ping to test responsiveness."
+                    e.clear_fields()
+                    for group, value in guide_fields(names):
+                        e.add_field(name=group, value=value, inline=False)
+                else:
+                    # Preserve original channel-specific rules and vendor information.
+                    fields = [f for f in e.fields if f.name != "Lab Workshop"]
+                    e.clear_fields()
+                    for f in fields:
+                        e.add_field(name=f.name, value=f.value, inline=f.inline)
+                    e.add_field(name="Lab Workshop", value=WORKSHOP, inline=False)
+                if len(e) <= 6000 and e.to_dict() != old.to_dict():
+                    await m.edit(embed=e, allowed_mentions=discord.AllowedMentions.none())
+            except Exception as exc:
+                log.warning("Managed guide sync failed (%s); retry next cycle", type(exc).__name__)
+
+    @sync_guides.before_loop
+    async def _wait_guides(self):
+        await self.bot.wait_until_ready()
 
     @app_commands.command(description="What data the bot stores and how to delete it")
     async def privacy(self, interaction: discord.Interaction):
@@ -49,7 +111,11 @@ class Ops(commands.Cog):
         counts = {t: (await db.one(f"SELECT COUNT(*) AS n FROM {t}"))["n"] for t in ("users", "tickets", "bugreports", "benchmarks")}
         up = int(time.time() - self.bot.started)
         e = embed("Bot status", color="success")
-        e.add_field(name="Latency", value=f"{self.bot.latency * 1000:.0f} ms")
+        e.add_field(name="Latency", value=f"{self.bot.latency * 1000:.0f} ms" if math.isfinite(self.bot.latency) else "not measured")
+        feeds = self.bot.get_cog("Feeds")
+        if feeds:
+            entries = [f"{k}: {v}" for k, v in feeds.health.items()]
+            e.add_field(name="Feed checks", value="\n".join(entries)[:1024] or "Not checked yet", inline=False)
         e.add_field(name="Uptime", value=f"{up // 3600} h {up % 3600 // 60} min")
         e.add_field(name="Python / discord.py", value=f"{platform.python_version()} / {discord.__version__}")
         e.add_field(name="Records", value=" · ".join(f"{k}: {v}" for k, v in counts.items()), inline=False)
@@ -64,7 +130,10 @@ class Ops(commands.Cog):
     async def heartbeat(self):
         ch = self.bot.channel("bot_status")
         if isinstance(ch, discord.TextChannel):
-            await ch.send(embed=await self.status_embed())
+            try:
+                await ch.send(embed=await self.status_embed(), allowed_mentions=discord.AllowedMentions.none())
+            except Exception as exc:
+                log.warning("Heartbeat failed (%s); retry on next scheduled run", type(exc).__name__)
 
     @heartbeat.before_loop
     async def _wait(self):

@@ -65,16 +65,14 @@ class Info(commands.Cog):
         return e
 
     # ------------------------------------------------------------------ commands
-    @app_commands.command(description="All Gyuki Labs bot commands")
+    @app_commands.command(description="Public Gyuki Labs bot command reference")
     async def help(self, interaction: discord.Interaction):
-        e = embed("Gyuki Labs — commands", color="light")
-        e.add_field(name="Project", value="`/latest` `/release` `/changelog` `/roadmap` `/status` `/github` `/buildwatch`", inline=False)
-        e.add_field(name="Help", value="`/faq` `/knownissues` `/shaderhelp` `/support` `/ticket` `/bugreport`", inline=False)
-        e.add_field(name="Testing", value="`/benchmark submit` `/benchmark list` `/compatibility` `/hardware` `/tester`", inline=False)
-        e.add_field(name="Community", value="`/profile` `/rank` `/leaderboard` `/thanks` `/suggest` `/report`", inline=False)
-        e.add_field(name="Arcade", value="`/daily` `/balance` `/shop` `/trivia` `/tictactoe` `/connect4` `/coinflip` `/dice`\nCasino (free points): `/blackjack` `/roulette` `/slots`", inline=False)
-        e.add_field(name="Lab Workshop", value="**/lab help** · **/lab work** · **/lab puzzle** · **/lab shop** · **/lab buy** · **/lab inventory** · **/lab leaderboard** — separate non-wagering Lab Credits", inline=False)
-        e.add_field(name="Privacy", value="`/privacy` — what is stored and how to delete it", inline=False)
+        from ..logic.command_guide import guide_fields
+        names = {cmd.qualified_name for cmd in self.bot.tree.walk_commands()
+                 if isinstance(cmd, app_commands.Command)}
+        e = embed("Gyuki Labs — public commands", "Select Gyuki Labs in the Discord command picker. Some commands are channel-specific.", "light")
+        for group, value in guide_fields(names):
+            e.add_field(name=group, value=value, inline=False)
         await interaction.response.send_message(embed=e, ephemeral=True)
 
     @app_commands.command(description="The newest VIctory release")

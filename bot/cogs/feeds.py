@@ -6,6 +6,7 @@ State is kept in the database for duplicate suppression; own releases also check
 from __future__ import annotations
 
 import asyncio
+import datetime as dt
 import json
 import logging
 
@@ -28,6 +29,7 @@ class Feeds(commands.Cog):
         self.bot = bot
         self.cfg = bot.cfg.get("feeds", {})
         self.session: aiohttp.ClientSession | None = None
+        self.health = {}
         self._own_lock = asyncio.Lock()
         self._watch_lock = asyncio.Lock()
         self.own_repo.change_interval(minutes=self.cfg.get("own_repo_minutes", 10))
@@ -89,9 +91,11 @@ class Feeds(commands.Cog):
         """One broken source must not permanently stop a scheduled feed."""
         try:
             await operation(*args, **kwargs)
+            self.health[name] = 'OK · ' + dt.datetime.now(dt.timezone.utc).isoformat(timespec='minutes')
             return True
         except Exception as exc:
             # Avoid logging untrusted remote payloads, private URLs or credentials.
+            self.health[name] = "FAILED (" + type(exc).__name__ + ") · " + dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
             log.warning("Feed %s failed (%s); retry on next cycle", name, type(exc).__name__)
             return False
 
