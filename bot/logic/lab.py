@@ -50,13 +50,19 @@ OFFLINE_HOURS = 168
 ASSETS = tuple(
     Gear(f"{slot}-{i}", name, slot, i, price, rate)
     for slot, names, prices, rates in (
-        ("node", ("Render Node", "Render Farm", "Gyuki Compute Cluster"), (600, 1800, 5000), (3, 7, 14)),
-        ("storage", ("Storage Server", "Archive Center", "Gyuki Data Center"), (450, 1350, 4000), (2, 5, 10)),
+        ("node", ("Render Node", "Render Farm", "Gyuki Compute Cluster"), (300, 750, 1800), (8, 25, 65)),
+        ("storage", ("Storage Server", "Archive Center", "Gyuki Data Center"), (240, 600, 1440), (6, 20, 52)),
     )
     for i, (name, price, rate) in enumerate(zip(names, prices, rates), 1)
 )
 ASSET_BY_KEY = {a.key: a for a in ASSETS}
 ASSET_RATE = {(a.slot, a.level): a.bonus for a in ASSETS}
+
+
+def payback_hours(asset):
+    """Hours to recover this tier's price from its incremental income."""
+    previous = ASSET_RATE.get((asset.slot, asset.level - 1), 0)
+    return asset.price / (asset.bonus - previous)
 
 
 def accrue(asset, now):
