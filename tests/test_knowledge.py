@@ -28,3 +28,10 @@ def test_gpu_status_from_real_data_only():
     st, text = gpu_status("Does this work on an RTX 2050?", rows)
     assert st == "community" and "6 fps" in text
     assert gpu_status("Why is my fps low?", rows) is None
+
+
+def test_gpu_models_not_pooled_across_vendors_or_configs():
+    rows=[{"gpu":"RX 3050","avg_fps":99,"verification":"dev_verified"},{"gpu":"RTX 2050 Laptop","avg_fps":6,"verification":"self_reported"},{"gpu":"RTX 2050 Laptop","avg_fps":12,"verification":"self_reported"}]
+    status,text=gpu_status("RTX 2050 laptop",rows)
+    assert status=="community" and "2 result(s)" in text and "median" not in text
+    assert gpu_status("RTX 3050 desktop",rows)[0]=="untested"

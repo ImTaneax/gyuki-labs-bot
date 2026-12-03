@@ -61,13 +61,13 @@ def gpu_status(question: str, rows: list[dict]) -> tuple[str, str] | None:
     if REFERENCE_GPU.search(question) or gpu.replace(" ", "") == "RTX3050" and "laptop" in question.lower():
         return "confirmed", "The RTX 3050 Laptop 4 GB is the developer's test machine. Measured numbers: `/status`."
     key = gpu.split()[-1]
-    matches = [r for r in rows if key.lower() in r["gpu"].lower().replace(" ", "")]
+    matches = [r for r in rows if extract_gpu(str(r.get("gpu",""))) == gpu and ("laptop" not in question.lower() or "laptop" in r["gpu"].lower())]
     if not matches:
         return "untested", (f"No results for **{gpu}** yet. It is made and measured for NVIDIA RTX; other cards are not verified. "
                             "If you try it, please share `/benchmark submit`.")
     verified = [r for r in matches if r.get("verification") in ("reproduced", "dev_verified")]
-    fps = sorted(r["avg_fps"] for r in (verified or matches))
-    median = fps[len(fps) // 2]
+    selected = verified or matches
+    sample = f" Single reported sample: {selected[0]['avg_fps']:g} fps (settings-dependent)." if len(selected) == 1 else ""
     return ("verified" if verified else "community",
-            f"{len(matches)} result(s) for **{gpu}** — median **{median:g} fps** "
-            f"({'verified' if verified else 'self-reported, not verified'}). Details: `/compatibility gpu:{key}`.")
+            f"{len(matches)} result(s) for **{gpu}** — {len(verified)} verified; {len(matches)-len(verified)} self-reported.{sample} "
+            f"No pooled FPS across differing test conditions. Details: /compatibility gpu:{key}.")

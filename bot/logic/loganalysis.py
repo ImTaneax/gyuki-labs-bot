@@ -98,15 +98,16 @@ def analyse(text: str) -> LogReport:
             rep.problems.append(f"Invalid setting value for `{m.group(1)}`")
         if (m := RX["panic"].search(line)):
             flags.add("panic")
-            obs.setdefault("panic", f"thread '{m.group(1)}' at {_norm(m.group(2))[:100]}")
+            obs.setdefault("panic", "panic marker detected")
         if RX["device_removed"].search(line):
             flags.add("device_removed")
         if RX["out_of_memory"].search(line):
             flags.add("oom")
         if (m := RX["pipeline_fail"].search(line)):
-            errors["pipeline: " + _norm(m.group(1))] += 1
+            errors["pipeline failure marker"] += 1
         if (m := RX["level"].search(line)):
-            (errors if m.group(1) == "ERROR" else warns)[_norm(line)] += 1
+            label = "device reset" if RX["device_removed"].search(line) else "out of memory" if RX["out_of_memory"].search(line) else "other log marker"
+            (errors if m.group(1) == "ERROR" else warns)[label] += 1
 
     # Detected problems (facts) -------------------------------------------------
     if "device_removed" in flags:
@@ -139,7 +140,7 @@ def analyse(text: str) -> LogReport:
     names = {r"<discord-token>": "a Discord token", "<github-token>": "a GitHub token", r"\1<user>": "user names in file paths",
              "<email>": "an e-mail address", "<ip>": "IP addresses", r"\1=<redacted>": "passwords/keys or machine names"}
     for pattern, repl in _RULES:
-        if pattern.search(text[:2_000_000]):
+        if pattern.search(text):
             label = names.get(repl, "personal data")
             if label not in rep.privacy:
                 rep.privacy.append(label)

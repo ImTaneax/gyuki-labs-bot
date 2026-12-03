@@ -11,7 +11,7 @@ from ..logic.loganalysis import MAX_BYTES, analyse, decode
 ALLOWED = (".txt", ".log")
 
 
-def report_embed(rep, filename: str) -> discord.Embed:
+def report_embed(rep, filename: str, *, shared: bool = False) -> discord.Embed:
     o = rep.observations
     e = embed("🧾 Log analysis (automated)", color="light", description=(
         "Automated summary of the log you submitted. It reads known markers only and does not replace a human check."))
@@ -20,8 +20,11 @@ def report_embed(rep, filename: str) -> discord.Embed:
                        ("Shader index", "shader_index"), ("Frame generation", "frame_generation"),
                        ("Commit memory left", "commit_left_gb")):
         if key in o:
+            if shared and key not in {"defaults_applied", "commit_left_gb"}:
+                continue
+            from glinfra.sanitize import sanitize
             val = f"{o[key]} GB" if key == "commit_left_gb" else o[key]
-            facts.append(f"**{label}:** {val}")
+            facts.append(f"**{label}:** {discord.utils.escape_mentions(sanitize(str(val)))[:150]}")
     if "vram_mib" in o:
         facts.append(f"**VRAM:** {o['vram_mib']} MiB")
     if "sha256" in o:
@@ -63,11 +66,20 @@ class Logs(commands.Cog):
             await interaction.response.send_message("The file is larger than 8 MB. Send only the start of the log and the part around the problem.",
                                                     ephemeral=True)
             return
+        if share:
+            ch=interaction.channel
+            if not isinstance(ch, discord.Thread) or not any(parent and ch.parent_id==parent.id for parent in (self.bot.channel("tickets"),self.bot.channel("bug_reports"))):
+                await interaction.response.send_message("Visible log summaries are only available inside support or bug-report threads. Run without share for a private result.", ephemeral=True)
+                return
         await interaction.response.defer(ephemeral=not share, thinking=True)
         data = await file.read()               # held in memory only, never written to disk
-        rep = analyse(decode(data))
+        if len(data)>MAX_BYTES:
+            await interaction.followup.send("File exceeds the analysis limit.",ephemeral=True)
+            return
+        import asyncio
+        rep = await asyncio.to_thread(lambda: analyse(decode(data)))
         del data
-        await interaction.followup.send(embed=report_embed(rep, "submitted log"),
+        await interaction.followup.send(embed=report_embed(rep, "submitted log", shared=share),
                                         ephemeral=not share)
 
 

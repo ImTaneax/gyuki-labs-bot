@@ -141,14 +141,20 @@ class Benchmarks(commands.Cog):
         if release:
             q += " AND release = ?"
             args.append(release)
-        summary = summarize(await self.bot.db.all(q, *args))
+        rows = await self.bot.db.all(q + " ORDER BY id DESC LIMIT 2000", *args)
+        groups = {}
+        for r in rows:
+            if r["verification"] == "not_comparable":
+                continue
+            counts = groups.setdefault(r["gpu"], [0, 0])
+            counts[0 if r["verification"] in ("reproduced", "dev_verified") else 1] += 1
+        summary = dict(sorted(groups.items(), key=lambda x: (-x[1][0], -sum(x[1]), x[0])))
         if not summary:
             await interaction.response.send_message(embed=embed("Compatibility", "No results yet. Be the first: `/benchmark submit`.", "warning"))
             return
-        lines = [f"**{g}** — median **{s['median_fps']} fps** ({s['min_fps']:g}–{s['max_fps']:g}) · {s['count']} run(s) · "
-                 f"best: {VERIFICATION[s['best_verification']]}" for g, s in list(summary.items())[:15]]
+        lines = [f"**{discord.utils.escape_markdown(str(g))}** — {v[0]} verified · {v[1]} self-reported" for g,v in list(summary.items())[:15]]
         e = embed("Compatibility overview", "\n".join(lines), "light")
-        e.add_field(name="Read this", value="Self-reported values are not verified. Runs marked “not comparable” are excluded.", inline=False)
+        e.add_field(name="Read this", value="Evidence counts from up to 2,000 recent matching runs. Not a playability guarantee. Use /benchmark compare for like-for-like FPS; do not pool unlike settings.", inline=False)
         await interaction.response.send_message(embed=e)
 
 

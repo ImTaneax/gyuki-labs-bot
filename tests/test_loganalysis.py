@@ -41,3 +41,14 @@ def test_garbage_is_safe():
     assert any("No victory.exe header" in p for p in r.problems)
     r = analyse("x" * 10 + "\n" * 5)
     assert r.lines == 5
+
+
+def test_public_summary_never_echoes_arbitrary_log_text():
+    from bot.cogs.logs import report_embed
+    secret="private-name@example.com"
+    raw=GOOD+f"ERROR token={secret}\nthread 'private' panicked at {secret}\nshader index {secret}\n"
+    report=analyse(raw)
+    assert secret not in str(report.top_errors)
+    assert secret not in str(report.problems)
+    assert secret not in str(report_embed(report,"submitted log",shared=True).to_dict())
+    assert report.privacy

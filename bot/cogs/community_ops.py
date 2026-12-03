@@ -9,6 +9,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands,tasks
 from glinfra.config import load_content
+from glinfra.sanitize import sanitize
 from ..app import embed
 from ..logic.community_ops import PUBLIC_REPOS,DIAGNOSTICS,achievements,event_window,week_start,public_commit,coverage
 from ..logic.xp import level_from_xp
@@ -72,18 +73,28 @@ class CommunityOps(commands.Cog):
         if not feeds:
             raise RuntimeError("Feed service unavailable")
         e=embed("Development — public repository snapshot","Latest public commits; not a release announcement or a performance claim. Private projects are excluded.","light")
+        unavailable=[]
         for repo in PUBLIC_REPOS:
             metadata=await feeds.get(f"https://api.github.com/repos/{repo}")
             if not isinstance(metadata,dict) or metadata.get("private") is not False or metadata.get("full_name","").lower()!=repo.lower():
+                unavailable.append(repo)
                 e.add_field(name=repo.split("/")[1],value="Source unavailable or not public.",inline=False)
                 continue
             commits=await feeds.get(f"https://api.github.com/repos/{repo}/commits?per_page=5")
             if not isinstance(commits,list):
+                unavailable.append(repo)
                 e.add_field(name=repo.split("/")[1],value="Source temporarily unavailable.",inline=False)
                 continue
-            links=[public_commit(repo,c) for c in commits]
-            e.add_field(name=repo.split("/")[1],value=" · ".join(links) or "No commits returned.",inline=False)
+            lines=[]
+            for c in commits[:5]:
+                link=public_commit(repo,c)
+                title=sanitize(str(c.get("commit",{}).get("message","")).split("\n",1)[0])[:120]
+                title=discord.utils.escape_markdown(discord.utils.escape_mentions(title))
+                lines.append(f"{link} — {title}" if title else link)
+            e.add_field(name=repo.split("/")[1],value="\n".join(lines)[:1024] or "No commits returned.",inline=False)
         await self.dashboard("development-progress",e)
+        if unavailable:
+            raise RuntimeError("One or more public sources unavailable")
 
     async def compatibility(self):
         rows=await self.bot.db.all("SELECT verification FROM benchmarks")
@@ -103,6 +114,8 @@ class CommunityOps(commands.Cog):
         verified=self.bot.role("Verified")
         if ch.permissions_for(guild.default_role).view_channel or verified is None or ch.permissions_for(verified).view_channel:
             raise RuntimeError("Staff channel access not verified")
+        if ops.backup_status=="Not checked yet" or ops.vendor_status=="Not checked yet":
+            return  # Do not falsely announce recovery before initial probes finish.
         pending=await self.bot.db.one("SELECT COUNT(*) AS n FROM coin_journal WHERE status='pending'")
         reasons=[]
         if pending["n"]:
@@ -111,6 +124,11 @@ class CommunityOps(commands.Cog):
             reasons.append("Local backup failed")
         if ops.vendor_status.startswith("Not ready"):
             reasons.append("Shared economy connection not ready")
+        feeds=self.bot.get_cog("Feeds")
+        if feeds and any(v.startswith("FAILED") for v in feeds.health.values()):
+            reasons.append("One or more external feeds failed; check /botstatus")
+        if any(self.health.get(k,"").startswith("FAILED") for k in ("development","compatibility","events")):
+            reasons.append("Community automation check failed; check /botstatus")
         # Only send transitions, no repeated pings or raw logs.
         previous=await self.get_state("community-health:last")
         if previous is None and not reasons:
@@ -145,12 +163,17 @@ class CommunityOps(commands.Cog):
         sent=await self.get_state("event-reminders:v1") or {}
         sent={k:v for k,v in sent.items() if isinstance(v,int) and v>=int(now.timestamp())-7*86400}
         events=await guild.fetch_scheduled_events()
+        delivered=0
         for event in sorted(events,key=lambda e:e.start_time)[:50]:
+            if delivered>=3:
+                break
             if event.status!=discord.EventStatus.scheduled or not event_window(event.start_time,now):
                 continue
             # External / restricted events are intentionally not reposted.
             source=guild.get_channel(event.channel_id) if event.channel_id else None
             if not isinstance(source,(discord.VoiceChannel,discord.StageChannel)) or source.is_nsfw() or not source.permissions_for(guild.default_role).view_channel:
+                continue
+            if any(overwrite.view_channel is False for overwrite in source.overwrites.values()):
                 continue
             stamp=int(event.start_time.timestamp())
             key=f"{event.id}:{stamp}"
@@ -166,6 +189,7 @@ class CommunityOps(commands.Cog):
                 e=embed("Upcoming community event",f"**{discord.utils.escape_markdown(event.name[:100])}**\nStarts <t:{stamp}:R> · <t:{stamp}:F>\nJoin via the native Discord Events tab.","light")
                 e.set_footer(text=marker)
                 await ch.send(embed=e,allowed_mentions=discord.AllowedMentions.none())
+                delivered+=1
             sent[key]=stamp
             await self.put_state("event-reminders:v1",sent)
         await self.put_state("event-reminders:v1",sent)
