@@ -27,7 +27,7 @@ GUIDE_TARGETS = (
 
 PRIVACY = (
     "**What the Gyuki Labs bot stores**\n"
-    "• Your Discord user ID with your XP, points, daily streak and unlocked badges; Lab Credits, equipment and daily workshop/puzzle counts\n"
+    "• Your Discord user ID with your XP, points, daily streak and unlocked badges; Lab Credits, equipment, income assets, accrual timestamps and daily workshop/puzzle counts\n"
     "• Tickets, bug reports and tester applications you submit (text you entered, sanitised)\n"
     "• Benchmark results you submit (hardware, settings, FPS)\n"
     "• Who thanked whom per day (to prevent abuse)\n\n"

@@ -104,6 +104,22 @@ class Benchmarks(commands.Cog):
         e.add_field(name="Labels", value=" · ".join(VERIFICATION.values()), inline=False)
         await interaction.response.send_message(embed=e)
 
+    @bench.command(name="compare", description="Compare verified runs under identical non-FG test conditions")
+    @app_commands.choices(upscaler=[app_commands.Choice(name=u, value=u) for u in UPSCALERS])
+    @app_commands.checks.cooldown(1, 10)
+    async def compare(self, interaction: discord.Interaction, release: str, resolution: str, upscaler: app_commands.Choice[str], scenario: str, settings: str):
+        await interaction.response.defer(ephemeral=True)
+        rows = await self.bot.db.all("SELECT * FROM benchmarks WHERE release=? AND resolution=? AND upscaler=? AND lower(trim(scenario))=lower(trim(?)) AND lower(trim(settings))=lower(trim(?)) AND framegen=0 AND verification IN ('reproduced','dev_verified') ORDER BY id DESC LIMIT 500", release.strip(), resolution.strip().lower().replace(" ", ""), upscaler.value, scenario[:200], settings[:200])
+        from statistics import median
+        groups = {}
+        for r in rows:
+            key = (r["gpu"], r["vram_gb"], r["cpu"], r["ram_gb"])
+            groups.setdefault(key, []).append(r["avg_fps"])
+        lines = [f"**{gpu} ({vram:g} GB)** · {cpu} · {ram:g} GB RAM — median {median(vals):.1f} FPS ({len(vals)} runs)" for (gpu,vram,cpu,ram),vals in sorted(groups.items(), key=lambda item: (-median(item[1]), item[0][0]))[:10]]
+        e = embed("Matched benchmark comparison", "\n".join(lines) or "No verified runs match these conditions. Use /benchmark list to explore available results.", "light")
+        e.set_footer(text="Same release, resolution, upscaler, scenario and settings; FG off. Verification labels do not guarantee identical drivers or thermals.")
+        await interaction.followup.send(embed=e, ephemeral=True)
+
     @bench.command(name="verify", description="Developers: set the verification level of a result")
     @app_commands.choices(level=[app_commands.Choice(name=v, value=k) for k, v in VERIFICATION.items()])
     @staff_only("developers")

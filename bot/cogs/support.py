@@ -68,9 +68,9 @@ class BugReportModal(discord.ui.Modal, title="Bug report"):
             await interaction.followup.send("The bug-reports channel is not set up yet. Please tell the staff.", ephemeral=True)
             return
         await self.bot.db.run("INSERT INTO bugreports(user_id, thread_id, title, created_at) VALUES (?,?,?,?)",
-                              interaction.user.id, thread.id, self.summary.value[:90], now())
+                              interaction.user.id, thread.id, clean(interaction, self.summary.value)[:90], now())
         await interaction.followup.send(f"Thanks! Your report is here: {thread.mention}\n"
-                                        "Personal data (paths with your name, e-mails, IPs, tokens) was removed automatically.",
+                                        "Common sensitive patterns were filtered; please review attachments and avoid sharing personal data.",
                                         ephemeral=True)
 
 
@@ -90,9 +90,17 @@ class ReportModal(discord.ui.Modal, title="Report to moderators"):
         if self.message:
             e.add_field(name="Message", value=f"[Jump]({self.message.jump_url})\n>>> {discord.utils.escape_mentions(self.message.content[:700]) or '(no text)'}",
                         inline=False)
-        if isinstance(ch, discord.TextChannel):
-            await ch.send(embed=e)
-        await interaction.response.send_message("Thanks — the moderators received your report. It is private.", ephemeral=True)
+        await interaction.response.defer(ephemeral=True)
+        verified = self.bot.role("Verified")
+        if not isinstance(ch, discord.TextChannel) or ch.permissions_for(ch.guild.default_role).view_channel or (verified and ch.permissions_for(verified).view_channel):
+            await interaction.followup.send("Private report delivery is unavailable. Please contact the moderation team privately.", ephemeral=True)
+            return
+        try:
+            await ch.send(embed=e, allowed_mentions=discord.AllowedMentions.none())
+        except discord.HTTPException:
+            await interaction.followup.send("Report could not be delivered. Please try again or contact a moderator privately.", ephemeral=True)
+            return
+        await interaction.followup.send("Your report was delivered to the restricted moderation channel.", ephemeral=True)
 
 
 class SuggestModal(discord.ui.Modal, title="Suggestion"):
@@ -104,10 +112,12 @@ class SuggestModal(discord.ui.Modal, title="Suggestion"):
         self.bot, self.area = bot, area
 
     async def on_submit(self, interaction: discord.Interaction):
-        e = embed(f"💡 {self.idea.value}", self.details.value, "light")
+        e = embed(f"💡 {clean(interaction, self.idea.value)}", clean(interaction, self.details.value), "light")
+        e.add_field(name="Status", value="Open", inline=False)
+        e.set_footer(text="Gyuki Labs | managed-suggestion-v1")
         e.set_author(name=f"Suggested by {interaction.user.display_name}")
         await interaction.response.defer(ephemeral=True)
-        thread = await post_to_forum(self.bot, "suggestions", self.idea.value, None, e, [self.area])
+        thread = await post_to_forum(self.bot, "suggestions", clean(interaction, self.idea.value), None, e, [self.area])
         if thread is None:
             await interaction.followup.send("The suggestions channel is not set up yet.", ephemeral=True)
             return
@@ -171,6 +181,30 @@ class Support(commands.Cog):
             await interaction.response.send_message("Too many reports this hour.", ephemeral=True)
             return
         await interaction.response.send_modal(ReportModal(self.bot, message.author, message))
+
+    @app_commands.command(name="suggest-status", description="Staff: update a managed suggestion in its forum post")
+    @staff_only("staff")
+    @app_commands.choices(status=[app_commands.Choice(name=s, value=s) for s in ("Open", "Reviewing", "Planned", "Implemented", "Declined")])
+    async def suggest_status(self, interaction: discord.Interaction, status: app_commands.Choice[str]):
+        await interaction.response.defer(ephemeral=True)
+        thread = interaction.channel
+        parent = self.bot.channel("suggestions")
+        if not isinstance(thread, discord.Thread) or parent is None or thread.parent_id != parent.id:
+            await interaction.followup.send("Use this inside a suggestion post.", ephemeral=True)
+            return
+        try:
+            m = thread.starter_message or await thread.fetch_message(thread.id)
+            if m.author.id != self.bot.user.id or len(m.embeds) != 1 or m.embeds[0].footer.text != "Gyuki Labs | managed-suggestion-v1":
+                await interaction.followup.send("This is not a managed suggestion.", ephemeral=True)
+                return
+            e = discord.Embed.from_dict(m.embeds[0].to_dict())
+            idx = next(i for i, f in enumerate(e.fields) if f.name == "Status")
+            e.set_field_at(idx, name="Status", value=status.value, inline=False)
+            await m.edit(embed=e, allowed_mentions=discord.AllowedMentions.none())
+        except (discord.HTTPException, StopIteration):
+            await interaction.followup.send("Could not update the suggestion.", ephemeral=True)
+            return
+        await interaction.followup.send("Suggestion status updated.", ephemeral=True)
 
     @app_commands.command(description="Suggest something for the server or the project")
     @app_commands.choices(area=[app_commands.Choice(name="Server", value="Server"), app_commands.Choice(name="Project", value="Project")])

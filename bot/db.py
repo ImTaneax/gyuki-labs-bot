@@ -135,6 +135,7 @@ class DB:
 
     async def delete_user_data(self, uid: int) -> None:
         """Right to erasure: remove a member's stored data (benchmarks are anonymised)."""
+        await self.conn.execute("DELETE FROM lab_assets WHERE user_id=?", (uid,))
         await self.conn.execute("DELETE FROM lab_players WHERE user_id=?", (uid,))
         await self.conn.execute("DELETE FROM users WHERE user_id=?", (uid,))
         await self.conn.execute("DELETE FROM thanks WHERE giver=? OR receiver=?", (uid, uid))

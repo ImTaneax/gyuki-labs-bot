@@ -15,7 +15,7 @@ PUBLIC = {
         "appeal": "Appeal your own case", "suggest": "Suggest an improvement",
     },
     "Hardware and testing": {
-        "benchmark submit": "Submit a self-reported result", "benchmark list": "Search results",
+        "benchmark submit": "Submit a self-reported result", "benchmark list": "Search results", "benchmark compare": "Compare verified non-FG runs under matching settings",
         "compatibility": "Hardware overview", "hardware": "Choose hardware, language and notification roles",
         "tester": "Apply for Beta Tester",
     },
@@ -23,7 +23,7 @@ PUBLIC = {
         "profile": "XP, points and badges", "rank": "Your XP rank",
         "leaderboard": "XP or VP ranking", "thanks": "Recognize a helpful member",
         "privacy": "Data use", "forgetme": "Delete your profile after confirmation",
-        "ping": "Check bot responsiveness",
+        "ping": "Check bot responsiveness", "events": "Upcoming scheduled server events",
     },
     "Arcade and workshop": {
         "daily": "Free VP", "balance": "VP balance", "shop": "VP cosmetic badges",
@@ -33,15 +33,15 @@ PUBLIC = {
         "lab help": "Workshop rules", "lab work": "Fixed-reward jobs",
         "lab puzzle": "Solve a number sequence", "lab shop": "Functional hardware upgrades",
         "lab buy": "Buy an upgrade", "lab inventory": "LC balance and equipment",
-        "lab leaderboard": "Lifetime LC ranking",
+        "lab leaderboard": "Lifetime LC ranking", "lab collect": "Collect fixed offline income",
     },
 }
 WORKSHOP = (
     "Lab Credits (LC) are separate from VP and UnbelievaBoat coins. "
     "Complete up to three fixed-reward jobs per UTC day with /lab work, "
-    "or solve a number sequence with /lab puzzle. /lab shop shows nine GPU, CPU and SSD "
-    "upgrades; /lab buy unlocks tiers in order. /lab inventory shows your gear and limits. "
-    "/lab leaderboard ranks lifetime earned LC. Gear increases matching job rewards only; "
+    "or solve a number sequence with /lab puzzle. /lab shop shows nine GPU, CPU and SSD upgrades and six passive income assets; "
+    "/lab buy unlocks tiers in order. /lab inventory shows your gear and limits. "
+    "/lab leaderboard ranks lifetime earned LC. /lab collect settles fixed hourly LC (up to 7 days); gear increases matching job rewards. "
     "no wagering, transfer, cash value, paid access or real prizes. /lab help explains the rules."
 )
 

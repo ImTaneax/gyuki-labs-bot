@@ -19,7 +19,7 @@ nvidia-testing: {t: "NVIDIA testing", d: "For members with an NVIDIA role. Drive
 amd-testing: {t: "AMD testing", d: "For members with the AMD Radeon role. AMD cards use the game's own upscaler; results are not verified yet — please share them."}
 intel-testing: {t: "Intel testing", d: "For members with the Intel Arc role. Intel GPUs are untested — every result helps."}
 ram-and-vram: {t: "RAM & VRAM", d: "Memory use, pagefile and VRAM budgets. Known: the process holds 14-17 GB on 16 GB machines; pagefile must be “System managed” on an SSD."}
-hardware-compatibility: {t: "Hardware compatibility", d: "“Does it run on X?” — try `/ask` and `/compatibility` first, then ask here with your full specs."}
+hardware-compatibility: {t: "Hardware compatibility", d: "Use /ask, /compatibility, /benchmark list and /benchmark compare. Comparison requires matching verified non-FG conditions."}
 experimental-testing: {t: "Experimental testing", d: "Feedback on experimental builds. Testers write, everyone reads. Experimental builds may break — never treat them as releases."}
 graphics-settings: {t: "Graphics settings", d: "Settings, upscaling, frame generation. Remember: FPS with frame generation are not rendered FPS."}
 controller-and-keyboard: {t: "Controller & keyboard", d: "Input devices and key bindings."}
@@ -30,11 +30,11 @@ experimental-builds: {t: "Experimental builds", d: "Experimental builds — **no
 technical-documentation: {t: "Technical documentation", d: "Architecture and findings live in the repository: README, docs/architecture.md, docs/findings.md, bench/nightlog.md."}
 arcade-chat: {t: "Arcade", d: "Use /help for public commands. /lab help introduces the hardware workshop; /lab work and /lab puzzle earn separate LC."}
 minigames: {t: "Minigames", d: "Use /trivia, /tictactoe and /connect4. /lab puzzle is a fixed-reward number challenge."}
-virtual-economy: {t: "Virtual economy", d: "VP: /daily, /balance, /shop, /buy. Workshop: /lab shop, /lab buy, /lab inventory and /lab work. LC, VP and UnbelievaBoat coins are separate, non-transferable and have no cash value."}
+virtual-economy: {t: "Virtual economy", d: "VP: /daily, /balance, /shop, /buy. LC: /lab shop, /lab buy, /lab work, /lab inventory, /lab collect. Hardware pays fixed LC/hour even offline (7-day cap). No conversion or cash value."}
 casino-games: {t: "Casino games", d: "`/blackjack` · `/roulette` · `/slots` — with free VIctory Points only.\nNo real money, no deposits, no prizes, no cash-out. Odds are fair and shown in each game. Play for fun, take breaks."}
 leaderboards: {t: "Leaderboards", d: "Weekly XP, VP and LC rankings on Sunday. /leaderboard for XP or VP; /lab leaderboard for workshop earnings."}
 bot-commands: {t: "Bot commands", d: "Use /help for the current public command list. /ping checks responsiveness. No XP is earned here."}
-community-events: {t: "Community events", d: "Event chat. Schedule: the server's **Events** tab. Get pinged: **Event Notifications**."}
+community-events: {t: "Community events", d: "Use /events or the native Events tab for scheduled events. Get notifications via your role."}
 giveaways: {t: "Giveaways", d: "Free giveaways run by staff only. Never pay to enter. Staff never DM you first about prizes. Get pinged: **Giveaways** role."}
 staff-chat: {t: "Staff chat", d: "Private staff coordination. Useful: `/botstatus`, `/cases`, `/moderation-stats`, `/ticket status`."}
 moderation: {t: "Moderation", d: "Appeals arrive here with **Overturn / Uphold** buttons. Decide fairly; explain in the thread if needed."}

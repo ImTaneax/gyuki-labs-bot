@@ -4,7 +4,7 @@ from discord import app_commands
 from discord.ext import commands
 from glinfra.config import base_name
 from ..app import embed
-from ..logic.lab import BY_KEY, GEAR, JOBS, JOB_LIMIT, PUZZLE_LIMIT, LabStore, day_key, puzzle
+from ..logic.lab import BY_KEY, GEAR, ASSETS, ASSET_BY_KEY, OFFLINE_HOURS, JOBS, JOB_LIMIT, PUZZLE_LIMIT, LabStore, day_key, puzzle
 
 
 class Lab(commands.Cog):
@@ -32,10 +32,11 @@ class Lab(commands.Cog):
             "They cannot be wagered, transferred, bought or redeemed.\n"
             "**/lab work** — choose Render, Compile or Archive (3 total jobs per UTC day).\n"
             "**/lab puzzle** — solve your number sequence; three attempts per day.\n"
-            "**/lab shop** — nine gear upgrades; **/lab buy** — unlock the next tier.\n"
-            "**/lab inventory** — your gear, earnings and daily limits.\n"
+            "**/lab shop** — nine active upgrades and six income assets; **/lab buy** — unlock the next tier.\n"
+            "**/lab inventory** — gear, passive income and limits.\n"
+            "**/lab collect** — collect accrued LC; income accrues while offline, up to 7 days.\n"
             "**/lab leaderboard** — total earned LC. No prizes or privileges.\n"
-            "Upgrades increase only matching fixed job rewards, never game odds. "
+            "Gear increases matching job rewards; income assets pay fixed LC/hour. Never game odds. "
             "No streak requirement; missed days carry no penalty."), ephemeral=True)
 
     @lab.command(name="work", description="Complete a fixed-reward workshop job")
@@ -63,18 +64,22 @@ class Lab(commands.Cog):
                     owned = " · owned" if row[slot] >= g.level else ""
                     lines.append(f"**{g.name}** — {g.price:,} LC · +{g.bonus} LC/job{owned}")
             e.add_field(name=label, value="\n".join(lines), inline=False)
-        e.add_field(name="Buy", value="Use /lab buy and choose an upgrade.", inline=False)
+        for slot, label in (("node", "Compute assets · passive"), ("storage", "Storage assets · passive")):
+            lines = [f"**{a.name}** — {a.price:,} LC · {a.bonus} LC/hour" + (" · owned" if row["assets"].get(slot, 0) >= a.level else "") for a in ASSETS if a.slot == slot]
+            e.add_field(name=label, value="\n".join(lines), inline=False)
+        e.add_field(name="Buy", value=f"Use /lab buy. Passive earnings: {row['income_hour']} LC/hour, up to 7 days offline. Collected automatically on Lab actions or /lab collect.", inline=False)
         await interaction.followup.send(embed=e, ephemeral=True)
 
     @lab.command(name="buy", description="Unlock the next hardware upgrade with LC")
-    @app_commands.choices(item=[app_commands.Choice(name=g.name, value=g.key) for g in GEAR])
+    @app_commands.choices(item=[app_commands.Choice(name=g.name, value=g.key) for g in (*GEAR, *ASSETS)])
     async def buy(self, interaction: discord.Interaction, item: app_commands.Choice[str]):
         if not await self.permitted(interaction):
             return
         await interaction.response.defer(ephemeral=True)
         error, total = await self.store.buy(interaction.user.id, item.value)
-        g = BY_KEY[item.value]
-        text = error or f"Unlocked **{g.name}**: +{g.bonus} LC for each matching job. Balance: {total:,} LC."
+        g = BY_KEY.get(item.value) or ASSET_BY_KEY[item.value]
+        benefit = f"{g.bonus} LC/hour (fixed)" if item.value in ASSET_BY_KEY else f"+{g.bonus} LC for each matching job"
+        text = error or f"Unlocked **{g.name}**: {benefit}. Balance: {total:,} LC."
         await interaction.followup.send(text, ephemeral=True)
 
     @lab.command(name="inventory", description="Your Lab Credits, equipment and daily progress")
@@ -84,13 +89,24 @@ class Lab(commands.Cog):
         await interaction.response.defer(ephemeral=True)
         row = await self.store.status(interaction.user.id)
         gear = [g.name for g in GEAR if row[g.slot] == g.level]
+        gear.extend(a.name for a in ASSETS if row["assets"].get(a.slot) == a.level)
         day = day_key()
         jobs = row["jobs"] if row["work_day"] == day else 0
         attempts = row["attempts"] if row["puzzle_day"] == day else 0
         await interaction.followup.send(embed=embed("Lab inventory",
             f"Balance: **{row['credits']:,} LC**\nLifetime earned: {row['earned']:,} LC\n"
             f"Equipped: {', '.join(gear) or 'No gear yet'}\n"
+            f"Passive income: {row['income_hour']} LC/hour · accrued this action: {row['offline_paid']} LC\n"
             f"Jobs: {jobs}/{JOB_LIMIT} · Puzzle attempts: {attempts}/{PUZZLE_LIMIT}"), ephemeral=True)
+
+    @lab.command(name="collect", description="Collect fixed offline workshop earnings")
+    @app_commands.checks.cooldown(1, 5)
+    async def collect(self, interaction: discord.Interaction):
+        if not await self.permitted(interaction):
+            return
+        await interaction.response.defer(ephemeral=True)
+        row = await self.store.status(interaction.user.id)
+        await interaction.followup.send(embed=embed("Offline earnings", f"Collected **{row['offline_paid']:,} LC** · balance **{row['credits']:,} LC**\nRate: {row['income_hour']} LC/hour; at most {OFFLINE_HOURS} hours per collection. Lab actions also collect automatically."), ephemeral=True)
 
     @lab.command(name="puzzle", description="Solve a daily number sequence for fixed LC")
     @app_commands.describe(answer="Next number; omit to view your puzzle")

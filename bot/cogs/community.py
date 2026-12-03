@@ -86,6 +86,31 @@ class Community(commands.Cog):
         await self.grant_xp(message.author, roll_xp(*x["per_message"], multiplier=mult), reason="message")
 
     # ---------------------------------------------------------------- commands
+    @app_commands.command(description="View upcoming official server events")
+    @app_commands.checks.cooldown(1, 15)
+    async def events(self, interaction: discord.Interaction):
+        await interaction.response.defer(ephemeral=True)
+        if interaction.guild_id != self.bot.guild_id:
+            await interaction.followup.send("Use this in Gyuki Labs.", ephemeral=True)
+            return
+        try:
+            events = await interaction.guild.fetch_scheduled_events()
+        except discord.HTTPException:
+            await interaction.followup.send("Events are temporarily unavailable. Check the server Events tab.", ephemeral=True)
+            return
+        visible = []
+        for event in events:
+            if event.status != discord.EventStatus.scheduled:
+                continue
+            if event.channel_id:
+                channel = interaction.guild.get_channel(event.channel_id)
+                if channel is None or not channel.permissions_for(interaction.user).view_channel:
+                    continue
+            # External event details are intentionally left to Discord's native Events tab.
+            visible.append(event)
+        lines = [f"**{discord.utils.escape_markdown(e.name[:100])}** — <t:{int(e.start_time.timestamp())}:F>" for e in sorted(visible, key=lambda e:e.start_time)[:10]]
+        await interaction.followup.send(embed=embed("Upcoming events", "\n".join(lines) or "No visible upcoming events. Check the native Events tab.", "light"), ephemeral=True)
+
     @app_commands.command(description="Your level, points and badges")
     async def profile(self, interaction: discord.Interaction, member: discord.Member | None = None):
         m = member or interaction.user
