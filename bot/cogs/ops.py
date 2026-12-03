@@ -93,7 +93,7 @@ class Ops(commands.Cog):
                     continue
                 e = discord.Embed.from_dict(old.to_dict())
                 if kind == "commands":
-                    e.description = "Public Gyuki Labs commands. Select the correct app in the Discord picker. UnbelievaBoat is separate. Use /ping to test responsiveness."
+                    e.description = "Public Gyuki Labs commands. Select the correct app in the Discord picker. UnbelievaBoat provides the only spendable wallet. Use /ping to test responsiveness."
                     e.clear_fields()
                     for group, value in guide_fields(names):
                         e.add_field(name=group, value=value, inline=False)
@@ -101,11 +101,14 @@ class Ops(commands.Cog):
                     e.clear_fields()
                     e.add_field(name="Event calendar", value="Use /events or the native Discord Events tab for visible upcoming events. Discord handles RSVPs and event notifications.", inline=False)
                 else:
-                    # Preserve original channel-specific rules and vendor information.
-                    fields = [f for f in e.fields if f.name != "Lab Workshop"]
+                    # Replace only the explicitly managed arcade guide text.
+                    e.description = {
+                        "arcade-guide-arcade-chat-v1": "Community Arcade: UnbelievaBoat provides the only spendable coins. Use /help for commands.",
+                        "arcade-guide-minigames-v1": "Gyuki Labs: /trivia, /tictactoe, /connect4, /coinflip and /dice. Skill-game rewards are bounded. Coinflip and dice are for fun only.",
+                        "arcade-guide-virtual-economy-v1": "Use UnbelievaBoat /item store, /item buy and its balance command. No separate Gyuki balance.",
+                        "arcade-guide-leaderboards-v1": "Use UnbelievaBoat for coin rankings; Gyuki /leaderboard is XP, /lab leaderboard is lifetime workshop activity."
+                    }.get(key, e.description)
                     e.clear_fields()
-                    for f in fields:
-                        e.add_field(name=f.name, value=f.value, inline=f.inline)
                     e.add_field(name="Lab Workshop", value=WORKSHOP, inline=False)
                 if len(e) <= 6000 and e.to_dict() != old.to_dict():
                     await m.edit(embed=e, allowed_mentions=discord.AllowedMentions.none())
@@ -142,6 +145,8 @@ class Ops(commands.Cog):
         if feeds:
             entries = [f"{k}: {v}" for k, v in feeds.health.items()]
             e.add_field(name="Feed checks", value="\n".join(entries)[:1024] or "Not checked yet", inline=False)
+        pending = await db.one("SELECT COUNT(*) AS n FROM coin_journal WHERE status=\'pending\'")
+        e.add_field(name="Shared coin reconciliation", value=f"{pending[\'n\']} pending payouts", inline=False)
         e.add_field(name="Local backup", value=self.backup_status, inline=False)
         e.add_field(name="Uptime", value=f"{up // 3600} h {up % 3600 // 60} min")
         e.add_field(name="Python / discord.py", value=f"{platform.python_version()} / {discord.__version__}")

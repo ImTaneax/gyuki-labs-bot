@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS coin_journal(
 );
 CREATE INDEX IF NOT EXISTS coin_journal_uid ON coin_journal(uid,status);
 CREATE TABLE IF NOT EXISTS coin_migrations(uid INTEGER PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS coin_legacy_assets(uid INTEGER, slot TEXT, level INTEGER, PRIMARY KEY(uid,slot));
 CREATE TABLE IF NOT EXISTS coin_reward_limits(uid INTEGER, day TEXT, count INTEGER,
  PRIMARY KEY(uid,day));
 """
@@ -66,7 +67,7 @@ class Vendor:
             if len(matches)!=1:
                 raise CoinUnavailable("Shared hardware catalog is not ready.")
             item=matches[0]
-            if item.get("price")!=gear.price or item.get("is_inventory") is not True or item.get("is_sellable") is not False or item.get("max_quantity")!=1 or item.get("is_usable") is not False or item.get("actions") or item.get("outcome_pools"):
+            if str(item.get("price"))!=str(gear.price) or item.get("is_inventory") is not True or item.get("is_sellable") is not False or item.get("max_quantity")!=1 or item.get("is_usable") is not False or item.get("actions") or item.get("outcome_pools"):
                 raise CoinUnavailable("Shared hardware catalog configuration mismatch.")
             catalog[str(item["id"])]=gear
         inv=await self.list_items(f"users/{int(uid)}/inventory")
@@ -87,6 +88,9 @@ class SharedCoins:
         stamp=int(time.time()) if stamp is None else int(stamp)
         day=dt.datetime.fromtimestamp(stamp,dt.timezone.utc).date().isoformat()
         owned=await self.vendor.owned(uid) if kind in {"work","collect","inventory"} else {}
+        if kind != "migrate":
+            await self.action(uid,"migrate",stamp=stamp)
+        start=int(dt.datetime.fromtimestamp(stamp,dt.timezone.utc).replace(hour=0,minute=0,second=0,microsecond=0).timestamp())
         async with aiosqlite.connect(self.path,timeout=5) as conn:
             conn.row_factory=aiosqlite.Row
             await conn.execute("BEGIN IMMEDIATE")
@@ -105,6 +109,7 @@ class SharedCoins:
                     return "Old balances already migrated.",0
                 vp=await one("SELECT points FROM users WHERE user_id=?",uid)
                 amount=max(0,row["credits"])+max(0,vp["points"] if vp else 0)
+                await conn.execute("INSERT OR IGNORE INTO coin_legacy_assets SELECT user_id,slot,level FROM lab_assets WHERE user_id=?", (uid,))
                 if amount==0:
                     await conn.execute("INSERT INTO coin_migrations VALUES (?)",(uid,))
                     await conn.commit()
@@ -115,7 +120,8 @@ class SharedCoins:
             elif kind=="work":
                 slot,_=JOBS[value]
                 count=row["jobs"] if row["work_day"]==day else 0
-                if count>=JOB_LIMIT:
+                paid_today=await one("SELECT COUNT(*) AS n FROM coin_journal WHERE uid=? AND kind='work' AND created>=? AND created<?",uid,start,start+86400)
+                if count>=JOB_LIMIT or paid_today["n"]>=JOB_LIMIT:
                     return "Daily job limit reached.",0
                 amount=100+(0,15,35,60)[max(row[slot],owned.get(slot,0))]
                 await conn.execute("UPDATE lab_players SET work_day=?,jobs=? WHERE user_id=?",(day,count+1,uid))
@@ -123,7 +129,8 @@ class SharedCoins:
             elif kind=="puzzle":
                 same=row["puzzle_day"]==day
                 count=row["attempts"] if same else 0
-                if (same and row["solved"]) or count>=PUZZLE_LIMIT:
+                paid_today=await one("SELECT 1 FROM coin_journal WHERE uid=? AND kind='puzzle' AND created>=? AND created<?",uid,start,start+86400)
+                if paid_today or (same and row["solved"]) or count>=PUZZLE_LIMIT:
                     return "Puzzle completed or attempt limit reached.",0
                 correct=value==puzzle(uid,day)[1]
                 await conn.execute("UPDATE lab_players SET puzzle_day=?,attempts=?,solved=? WHERE user_id=?",(day,count+1,int(correct),uid))
@@ -132,8 +139,13 @@ class SharedCoins:
             elif kind in {"collect","inventory"}:
                 for slot in ("node","storage"):
                     old=await one("SELECT * FROM lab_assets WHERE user_id=? AND slot=?",uid,slot)
-                    level=max(old["level"] if old else 0,owned.get(slot,0))
+                    legacy=await one("SELECT level FROM coin_legacy_assets WHERE uid=? AND slot=?",uid,slot)
+                    level=max(legacy["level"] if legacy else 0,owned.get(slot,0))
                     if not level:
+                        await conn.execute("DELETE FROM lab_assets WHERE user_id=? AND slot=?",(uid,slot))
+                        continue
+                    if old and level < old["level"]:
+                        await conn.execute("UPDATE lab_assets SET level=?,last_at=?,carry=0 WHERE user_id=? AND slot=?",(level,max(stamp,old["last_at"]),uid,slot))
                         continue
                     if old:
                         if kind=="inventory":
@@ -147,7 +159,8 @@ class SharedCoins:
             elif kind=="reward":
                 count=await one("SELECT count FROM coin_reward_limits WHERE uid=? AND day=?",uid,day)
                 n=count["count"] if count else 0
-                if n>=3:
+                paid_today=await one("SELECT COUNT(*) AS n FROM coin_journal WHERE uid=? AND kind='reward' AND created>=? AND created<?",uid,start,start+86400)
+                if n>=3 or paid_today["n"]>=3:
                     return "Daily minigame reward limit reached.",0
                 amount=20
                 await conn.execute("INSERT OR REPLACE INTO coin_reward_limits VALUES (?,?,?)",(uid,day,n+1))

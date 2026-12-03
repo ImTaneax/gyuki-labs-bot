@@ -33,7 +33,7 @@ class Lab(commands.Cog):
     @lab.command(name="help",description="Hardware workshop instructions")
     async def help(self,i:discord.Interaction):
         if await self.permitted(i):
-            await i.response.send_message(embed=embed("One shared coin economy","Use UnbelievaBoat /item store and /item buy for purchases. /lab migrate transfers old balances once. /lab work and /lab puzzle earn shared coins. /lab collect settles offline income (up to 7 days). Newly acquired assets start earning when first synchronized using /lab inventory or /lab collect. No real money, prizes, odds upgrades or paid privileges."),ephemeral=True)
+            await i.response.send_message(embed=embed("One shared coin economy","Use UnbelievaBoat /item store and /item buy for purchases. Old balances migrate automatically on the first shared action; /lab migrate can also be used manually. /lab work and /lab puzzle earn shared coins. /lab collect settles offline income (up to 7 days). Newly acquired assets start earning when first synchronized using /lab inventory or /lab collect. No real money, prizes, odds upgrades or paid privileges."),ephemeral=True)
 
     @lab.command(name="migrate",description="Transfer old local balances once to the shared wallet")
     @app_commands.checks.cooldown(1,10)

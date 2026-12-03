@@ -37,7 +37,7 @@ PUBLIC = {
 }
 WORKSHOP = (
     "One spendable currency: UnbelievaBoat coins. Use its /item store and /item buy for purchases. "
-    "Gyuki Labs /lab migrate transfers old local balances once; /lab work and /lab puzzle earn shared coins. "
+    "Old balances migrate on first shared action (/lab migrate also works); /lab work and /lab puzzle earn shared coins. "
     "/lab inventory synchronizes hardware, /lab collect settles offline income (max 282/hour, up to 7 days). "
     "New assets begin accruing when first synchronized. /lab shop explains prices, /lab leaderboard shows lifetime activity, not a balance. "
     "No real-money value, paid access, prizes or changes to casino odds. Shared features require the vendor connection and published catalog."

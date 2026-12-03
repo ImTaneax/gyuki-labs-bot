@@ -34,3 +34,21 @@ def test_migration_single_payout_and_no_retry(tmp_path):
         assert (await db.one("SELECT status FROM coin_journal WHERE uid=?",2))["status"]=="pending"
         await db.close()
     asyncio.run(scenario())
+
+
+def test_automatic_migration_and_reward_cap_survive_profile_deletion(tmp_path):
+    async def scenario():
+        db=DB(tmp_path/"reward.sqlite")
+        await db.open()
+        calls=[]
+        async def handler(req):
+            calls.append(req.method)
+            return httpx.Response(200,json={"user_id":"1","cash":100})
+        s=SharedCoins(db.path,Vendor(123,"synthetic",httpx.MockTransport(handler)))
+        for _ in range(3):
+            assert (await s.action(1,"reward",stamp=100))[1]==20
+        await db.delete_user_data(1)
+        assert (await s.action(1,"reward",stamp=100))[1]==0
+        assert calls==["PATCH"]*3
+        await db.close()
+    asyncio.run(scenario())

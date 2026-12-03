@@ -1,4 +1,4 @@
-"""Optional arcade: free VIctory Points (no purchase, no transfer, no cash value) and minigames."""
+"""Skill minigames with bounded shared virtual coin rewards."""
 from __future__ import annotations
 
 import datetime as dt
@@ -7,16 +7,14 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
-from glinfra.config import load_bot_config, load_content
+from glinfra.config import load_content
 
 from glinfra.config import base_name
 
 from ..app import embed
-from ..logic.economy import can_buy, claim_daily, credit
 from ..logic.games import (SLOT_PAYTABLE, Blackjack, ConnectFour, TicTacToe, coinflip, hand_value, pick_trivia,
                            roll_dice, roulette_payout, RED_NUMBERS, roulette_spin, slots_payout, slots_spin)
 
-SHOP = load_bot_config()["economy"]["shop"]
 
 
 class TriviaView(discord.ui.View):
@@ -44,10 +42,11 @@ class TriviaView(discord.ui.View):
                 elif i == idx:
                     child.style = discord.ButtonStyle.danger
             reward = self.cog.bot.cfg["arcade"]["trivia_reward"] if correct else 0
+            await interaction.response.defer()
             if reward:
                 reward = await self.cog.add_points(interaction.user.id, reward)
             text = f"✅ Correct! +{reward} shared coins." if correct else f"❌ The answer was **{self.q['o'][self.q['a']]}**."
-            await interaction.response.edit_message(content=text, view=self)
+            await interaction.edit_original_response(content=text, view=self)
             self.stop()
         return cb
 
@@ -78,6 +77,7 @@ class TTTView(discord.ui.View):
             self.add_item(TTTButton(i))
 
     async def after_move(self, interaction):
+        await interaction.response.defer()
         w = self.game.winner()
         if w or self.game.full():
             for c in self.children:
@@ -107,17 +107,18 @@ class C4View(discord.ui.View):
                 await interaction.response.send_message({"not your turn": "Not your turn.", "invalid": "That column is full.",
                                                          "over": "The game is over."}.get(res, res), ephemeral=True)
                 return
+            await interaction.response.defer()
             w = self.game.winner()
             if w or self.game.full():
                 for c in self.children:
                     c.disabled = True
                 if w:
-                    await self.cog.add_points(w, self.cog.bot.cfg["arcade"]["game_reward"])
-                head = f"🏆 <@{w}> wins!" if w else "🤝 Draw."
+                    paid = await self.cog.add_points(w, self.cog.bot.cfg["arcade"]["game_reward"])
+                head = f"🏆 <@{w}> wins! (+{paid} shared coins)" if w else "🤝 Draw."
                 self.stop()
             else:
                 head = f"Connect Four — <@{self.game.current}>'s turn ({'🔴' if self.game.turn == 0 else '⚪'})"
-            await interaction.response.edit_message(content=f"{head}\n{self.game.render()}", view=self)
+            await interaction.edit_original_response(content=f"{head}\n{self.game.render()}", view=self)
         return cb
 
 
@@ -142,54 +143,6 @@ class ChallengeView(discord.ui.View):
         self.accepted = False
         await interaction.response.edit_message(content="Challenge declined.", view=None)
         self.stop()
-
-
-class BlackjackView(discord.ui.View):
-    def __init__(self, cog, uid: int, game: Blackjack):
-        super().__init__(timeout=120)
-        self.cog, self.uid, self.game = cog, uid, game
-
-    def render(self) -> discord.Embed:
-        g = self.game
-        dealer = " ".join(g.dealer) if g.finished else f"{g.dealer[0]} 🂠"
-        e = embed("🃏 Blackjack", color="primary")
-        e.add_field(name=f"You ({hand_value(g.player)})", value=" ".join(g.player), inline=True)
-        e.add_field(name=f"Dealer ({hand_value(g.dealer) if g.finished else '?'})", value=dealer, inline=True)
-        e.add_field(name="Bet", value=f"{g.bet} pts", inline=True)
-        if g.finished:
-            net = g.payout()
-            e.add_field(name="Result", value={"blackjack": "Blackjack! 🎉", "win": "You win!", "push": "Push — bet returned.",
-                                              "lose": "Dealer wins.", "bust": "Bust!"}[g.result] + f" ({net:+} pts)", inline=False)
-        return e
-
-    async def finish(self, interaction: discord.Interaction):
-        if self.game.finished:
-            for c in self.children:
-                c.disabled = True
-            await self.cog.add_points(self.uid, self.game.payout() + self.game.bet)   # stake was reserved at start
-            self.stop()
-        await interaction.response.edit_message(embed=self.render(), view=self)
-
-    async def interaction_check(self, interaction: discord.Interaction) -> bool:
-        if interaction.user.id != self.uid:
-            await interaction.response.send_message("This is not your table — start your own with /blackjack.", ephemeral=True)
-            return False
-        return True
-
-    @discord.ui.button(label="Hit", style=discord.ButtonStyle.primary)
-    async def hit(self, interaction: discord.Interaction, _):
-        self.game.hit()
-        await self.finish(interaction)
-
-    @discord.ui.button(label="Stand", style=discord.ButtonStyle.secondary)
-    async def stand(self, interaction: discord.Interaction, _):
-        self.game.stand()
-        await self.finish(interaction)
-
-    async def on_timeout(self):
-        if not self.game.finished:   # auto-stand so a reserved stake is never lost to a timeout
-            self.game.stand()
-            await self.cog.add_points(self.uid, self.game.payout() + self.game.bet)
 
 
 class Arcade(commands.Cog):

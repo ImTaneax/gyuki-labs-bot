@@ -14,6 +14,8 @@ def test_all_extensions_load_and_public_commands_match(tmp_path, monkeypatch):
             names = {c.qualified_name for c in bot.tree.walk_commands() if isinstance(c, app_commands.Command)}
             expected = {name for group in PUBLIC.values() for name in group}
             assert expected <= names
+            assert not ({"daily", "balance", "shop", "buy", "blackjack", "roulette", "slots"} & names)
+            assert "lab migrate" in names
             assert {"lab collect", "benchmark compare", "events", "clear", "suggest-status"} <= names
             assert len(guide_fields(names)) == len(PUBLIC)
             for name in list(bot.cogs):
