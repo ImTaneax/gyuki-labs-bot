@@ -52,3 +52,20 @@ def test_automatic_migration_and_reward_cap_survive_profile_deletion(tmp_path):
         assert calls==["PATCH"]*3
         await db.close()
     asyncio.run(scenario())
+
+
+def test_vendor_catalog_and_numeric_string_balance():
+    from bot.logic.shared_coins import CATALOG
+    async def scenario():
+        items=[{"id":str(n),"name":g.name,"price":str(g.price),"is_inventory":True,"is_usable":False,"is_sellable":False,"max_quantity":1,"actions":[],"outcome_pools":[]} for n,g in enumerate(CATALOG,1)]
+        async def handler(req):
+            if req.method=="PATCH":
+                return httpx.Response(200,json={"user_id":"1","cash":"300"})
+            if req.url.path.endswith("/inventory"):
+                return httpx.Response(200,json={"items":[{"item_id":"1","quantity":1}],"total_pages":1})
+            return httpx.Response(200,json={"items":items,"total_pages":1})
+        vendor=Vendor(123,"synthetic",httpx.MockTransport(handler))
+        assert len(await vendor.catalog())==15
+        assert await vendor.owned(1)=={"gpu":1}
+        await vendor.payout(1,10,"test")
+    asyncio.run(scenario())

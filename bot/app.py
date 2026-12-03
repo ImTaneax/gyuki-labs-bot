@@ -82,6 +82,14 @@ class GyukiBot(commands.Bot):
 
     # ------------------------------------------------------------ lifecycle
     async def setup_hook(self) -> None:
+        if os.getenv("GYUKI_REQUIRE_EXISTING_DB") == "1":
+            # Refuse to create an empty profile database during production cutover.
+            if not self.db.path.is_file():
+                raise RuntimeError("Existing Gyuki database not found; cutover stopped")
+            from .logic.backup import snapshot
+            import asyncio
+            await asyncio.to_thread(snapshot, self.db.path)
+            log.info("GYUKI_PRE_CUTOVER_BACKUP verified")
         await self.db.open()
         for cog in COGS:
             await self.load_extension(f"bot.cogs.{cog}")

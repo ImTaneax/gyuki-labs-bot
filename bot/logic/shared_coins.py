@@ -45,7 +45,8 @@ class Vendor:
 
     async def payout(self,uid,amount,ref):
         result=await self.request("PATCH",f"users/{int(uid)}",json={"cash":amount,"reason":f"Gyuki workshop {ref}"})
-        if str(result.get("user_id"))!=str(uid) or not isinstance(result.get("cash"),int):
+        cash = result.get("cash")
+        if str(result.get("user_id"))!=str(uid) or isinstance(cash,bool) or not (isinstance(cash,int) or isinstance(cash,str) and cash.lstrip("-").isdigit()):
             raise CoinUnavailable("Payout response could not be verified.")
 
     async def list_items(self,path):
@@ -59,7 +60,7 @@ class Vendor:
                 return items
         raise CoinUnavailable("Inventory exceeds pagination limit.")
 
-    async def owned(self,uid):
+    async def catalog(self):
         items=await self.list_items("items")
         catalog={}
         for gear in CATALOG:
@@ -70,6 +71,10 @@ class Vendor:
             if str(item.get("price"))!=str(gear.price) or item.get("is_inventory") is not True or item.get("is_sellable") is not False or item.get("max_quantity")!=1 or item.get("is_usable") is not False or item.get("actions") or item.get("outcome_pools"):
                 raise CoinUnavailable("Shared hardware catalog configuration mismatch.")
             catalog[str(item["id"])]=gear
+        return catalog
+
+    async def owned(self,uid):
+        catalog=await self.catalog()
         inv=await self.list_items(f"users/{int(uid)}/inventory")
         levels={}
         for item in inv:

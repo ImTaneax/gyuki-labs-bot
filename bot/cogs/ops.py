@@ -45,14 +45,32 @@ class Ops(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.backup_status = 'Not checked yet'
+        self.vendor_status = 'Not checked yet'
+        self.vendor_probe.start()
         self.backup_loop.start()
         self.heartbeat.start()
         self.sync_guides.start()
 
     def cog_unload(self):
+        self.vendor_probe.cancel()
         self.backup_loop.cancel()
         self.heartbeat.cancel()
         self.sync_guides.cancel()
+
+    @tasks.loop(minutes=30)
+    async def vendor_probe(self):
+        from ..logic.shared_coins import Vendor
+        try:
+            catalog = await Vendor(self.bot.guild_id).catalog()
+            self.vendor_status = f"Read-only catalogue verified: {len(catalog)} items"
+            log.info("GYUKI_SHARED_CATALOG_READY %d", len(catalog))
+        except Exception as exc:
+            self.vendor_status = "Not ready (" + type(exc).__name__ + ")"
+            log.warning("GYUKI_SHARED_CATALOG_NOT_READY %s", type(exc).__name__)
+
+    @vendor_probe.before_loop
+    async def _wait_vendor(self):
+        await self.bot.wait_until_ready()
 
     @tasks.loop(hours=24)
     async def backup_loop(self):
@@ -146,6 +164,7 @@ class Ops(commands.Cog):
             entries = [f"{k}: {v}" for k, v in feeds.health.items()]
             e.add_field(name="Feed checks", value="\n".join(entries)[:1024] or "Not checked yet", inline=False)
         pending = await db.one("SELECT COUNT(*) AS n FROM coin_journal WHERE status='pending'")
+        e.add_field(name="Shared economy", value=self.vendor_status, inline=False)
         e.add_field(name="Shared coin reconciliation", value=f"{pending['n']} pending payouts", inline=False)
         e.add_field(name="Local backup", value=self.backup_status, inline=False)
         e.add_field(name="Uptime", value=f"{up // 3600} h {up % 3600 // 60} min")
