@@ -1,5 +1,9 @@
 # Gyuki Labs — Community Infrastructure
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/stevenkalkk)
+
+Voluntary support for Gyuki Labs development.
+
 Everything that builds and runs the **Gyuki Labs** Discord server: the community
 for [VIctory-RTX3050-4gb](https://github.com/ImTaneax/VIctory-RTX3050-4gb)
 (fork of [VIctory](https://github.com/Marvisak/VIctory); credits stay with the original project).
