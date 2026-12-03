@@ -30,7 +30,7 @@ GUIDE_TARGETS = (
 
 PRIVACY = (
     "**What the Gyuki Labs bot stores**\n"
-    "• Your Discord user ID with your XP and badges; legacy balances pending migration, equipment, accrual timestamps, workshop activity and transaction journal\n"
+    "• Your Discord user ID with your XP and badges; legacy balances pending migration, equipment, accrual timestamps, workshop activity, suggestion votes and transaction journal\n"
     "• Tickets, bug reports and tester applications you submit (text you entered, sanitised)\n"
     "• Benchmark results you submit (hardware, settings, FPS)\n"
     "• Who thanked whom per day (to prevent abuse)\n\n"
@@ -163,6 +163,9 @@ class Ops(commands.Cog):
         if feeds:
             entries = [f"{k}: {v}" for k, v in feeds.health.items()]
             e.add_field(name="Feed checks", value="\n".join(entries)[:1024] or "Not checked yet", inline=False)
+        community_ops = self.bot.get_cog("CommunityOps")
+        if community_ops:
+            e.add_field(name="Community automation", value="\n".join(f"{k}: {v}" for k,v in community_ops.health.items()) or "Not checked yet", inline=False)
         pending = await db.one("SELECT COUNT(*) AS n FROM coin_journal WHERE status='pending'")
         e.add_field(name="Shared economy", value=self.vendor_status, inline=False)
         e.add_field(name="Shared coin reconciliation", value=f"{pending['n']} pending payouts", inline=False)

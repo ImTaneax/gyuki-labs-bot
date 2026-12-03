@@ -39,8 +39,8 @@ def report_embed(rep, filename: str) -> discord.Embed:
     if rep.privacy:
         e.add_field(name="⚠️ Privacy", value=f"Your log contains {', '.join(rep.privacy)}. Remove it before posting the file anywhere "
                                             "public. It was not stored or shown here.", inline=False)
-    verdict = ("No documented fix matches — please open a `/ticket` so a human can look at it." if rep.needs_human
-               else "If this did not solve it, open a `/ticket` and mention this summary.")
+    verdict = ("No documented fix matches — please open a `/ticket open` so a human can look at it." if rep.needs_human
+               else "If this did not solve it, open a `/ticket open` and mention this summary.")
     e.add_field(name="Next step", value=verdict, inline=False)
     e.set_footer(text=f"{filename} · {rep.lines:,} lines{' (truncated)' if rep.truncated else ''} · raw log discarded after analysis")
     return e
@@ -67,7 +67,7 @@ class Logs(commands.Cog):
         data = await file.read()               # held in memory only, never written to disk
         rep = analyse(decode(data))
         del data
-        await interaction.followup.send(embed=report_embed(rep, discord.utils.escape_markdown(file.filename[:60])),
+        await interaction.followup.send(embed=report_embed(rep, "submitted log"),
                                         ephemeral=not share)
 
 

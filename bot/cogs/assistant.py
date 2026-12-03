@@ -34,7 +34,7 @@ class Assistant(commands.Cog):
                 e.add_field(name=f"{STATUS['known']}: {hit['title']} — {hit['status']}", value=hit["details"][:1024], inline=False)
         if not found:
             e.add_field(name="No verified answer", value=(
-                "I don't have a confirmed answer for this, and I won't guess. Please open a `/ticket` or post in "
+                "I don't have a confirmed answer for this, and I won't guess. Please open a `/ticket open` or post in "
                 "#technical-support — a human will help. Tip: `/submit-log` analyses victory.exe's output."), inline=False)
         e.set_footer(text="Automated answer from the FAQ, known issues and benchmark data · not a human · not a guarantee")
         return e

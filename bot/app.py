@@ -18,7 +18,7 @@ from .db import DB
 
 log = logging.getLogger("gyuki.bot")
 ROOT = Path(__file__).resolve().parent.parent
-COGS = ["moderation", "security", "info", "support", "tickets", "benchmarks", "community", "arcade", "roles", "feeds", "logs", "assistant", "ops", "lab"]
+COGS = ["moderation", "security", "info", "support", "tickets", "benchmarks", "community", "arcade", "roles", "feeds", "logs", "assistant", "ops", "lab", "community_ops"]
 
 
 def embed(title: str | None = None, description: str | None = None, color: str = "primary", **kw) -> discord.Embed:

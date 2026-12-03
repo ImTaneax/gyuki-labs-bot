@@ -11,7 +11,7 @@ PUBLIC = {
         "shaderhelp": "Shader preparation", "support": "Support options",
         "ticket open": "Open a private ticket", "ticket close": "Close an authorized ticket",
         "bugreport": "Structured bug report", "submit-log": "Analyze TXT/LOG output",
-        "ask": "Search verified project guidance", "report": "Private member report",
+        "ask": "Search verified project guidance", "diagnose": "Guided troubleshooting", "report": "Private member report",
         "appeal": "Appeal your own case", "suggest": "Suggest an improvement",
     },
     "Hardware and testing": {
@@ -23,6 +23,7 @@ PUBLIC = {
         "profile": "XP and badges", "rank": "Your XP rank",
         "leaderboard": "XP ranking", "thanks": "Recognize a helpful member",
         "privacy": "Data use", "forgetme": "Delete your profile after confirmation",
+        "achievements": "Community milestones", "challenge": "Optional weekly testing objective", "suggest-vote": "Vote once on a suggestion", "suggest-results": "Show suggestion status and votes",
         "ping": "Check bot responsiveness", "events": "Upcoming scheduled server events",
     },
     "Arcade and workshop": {
@@ -31,7 +32,7 @@ PUBLIC = {
         "coinflip": "Coin toss without a wager", "dice": "Roll dice without a wager",
         "lab help": "Workshop rules", "lab work": "Fixed-reward jobs",
         "lab puzzle": "Solve a number sequence", "lab shop": "Functional hardware upgrades",
-        "lab buy": "Buy an upgrade", "lab inventory": "Synchronize shared hardware",
+        "lab buy": "Where to buy hardware in the shared store", "lab inventory": "Synchronize shared hardware",
         "lab leaderboard": "Workshop activity", "lab collect": "Collect fixed offline income", "lab migrate": "Transfer legacy local balances once",
     },
 }

@@ -114,6 +114,7 @@ class SuggestModal(discord.ui.Modal, title="Suggestion"):
     async def on_submit(self, interaction: discord.Interaction):
         e = embed(f"💡 {clean(interaction, self.idea.value)}", clean(interaction, self.details.value), "light")
         e.add_field(name="Status", value="Open", inline=False)
+        e.add_field(name="Voting", value="Use /suggest-vote to cast or change one vote; /suggest-results shows the tally.", inline=False)
         e.set_footer(text="Gyuki Labs | managed-suggestion-v1")
         e.set_author(name=f"Suggested by {interaction.user.display_name}")
         await interaction.response.defer(ephemeral=True)
@@ -121,12 +122,7 @@ class SuggestModal(discord.ui.Modal, title="Suggestion"):
         if thread is None:
             await interaction.followup.send("The suggestions channel is not set up yet.", ephemeral=True)
             return
-        try:
-            starter = thread.starter_message or await thread.fetch_message(thread.id)
-            await starter.add_reaction("👍")
-            await starter.add_reaction("👎")
-        except discord.HTTPException:
-            pass
+        # Counted votes are managed by /suggest-vote, not ambiguous reactions.
         await interaction.followup.send(f"Posted: {thread.mention}", ephemeral=True)
 
 

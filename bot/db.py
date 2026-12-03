@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS cases (
   appeal_text TEXT, appeal_message_id INTEGER, reviewed_by INTEGER, reviewed_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_cases_user ON cases(user_id, created_at);
+CREATE TABLE IF NOT EXISTS suggestion_votes (message_id INTEGER, user_id INTEGER, vote TEXT NOT NULL CHECK(vote IN ('yes','no')), PRIMARY KEY(message_id,user_id));
 CREATE TABLE IF NOT EXISTS feed_state (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_bench_gpu ON benchmarks(gpu);
 """
@@ -138,6 +139,7 @@ class DB:
         """Right to erasure: remove a member's stored data (benchmarks are anonymised)."""
         if await self.one("SELECT 1 FROM coin_journal WHERE uid=? AND status='pending'", uid):
             raise ValueError("Unresolved shared coin transaction; contact staff")
+        await self.conn.execute("DELETE FROM suggestion_votes WHERE user_id=?", (uid,))
         await self.conn.execute("DELETE FROM coin_reward_limits WHERE uid=?", (uid,))
         await self.conn.execute("DELETE FROM lab_assets WHERE user_id=?", (uid,))
         await self.conn.execute("DELETE FROM lab_players WHERE user_id=?", (uid,))
