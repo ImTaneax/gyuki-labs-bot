@@ -45,8 +45,8 @@ class TriviaView(discord.ui.View):
                     child.style = discord.ButtonStyle.danger
             reward = self.cog.bot.cfg["arcade"]["trivia_reward"] if correct else 0
             if reward:
-                await self.cog.add_points(interaction.user.id, reward)
-            text = f"✅ Correct! +{reward} points." if correct else f"❌ The answer was **{self.q['o'][self.q['a']]}**."
+                reward = await self.cog.add_points(interaction.user.id, reward)
+            text = f"✅ Correct! +{reward} shared coins." if correct else f"❌ The answer was **{self.q['o'][self.q['a']]}**."
             await interaction.response.edit_message(content=text, view=self)
             self.stop()
         return cb
@@ -83,8 +83,8 @@ class TTTView(discord.ui.View):
             for c in self.children:
                 c.disabled = True
             if w:
-                await self.cog.add_points(w, self.cog.bot.cfg["arcade"]["game_reward"])
-            text = f"🏆 <@{w}> wins! (+{self.cog.bot.cfg['arcade']['game_reward']} points)" if w else "🤝 Draw."
+                paid = await self.cog.add_points(w, self.cog.bot.cfg["arcade"]["game_reward"])
+            text = f"🏆 <@{w}> wins! (+{paid} shared coins)" if w else "🤝 Draw."
             self.stop()
         else:
             text = f"Tic-Tac-Toe — <@{self.game.current}>'s turn"
@@ -198,55 +198,14 @@ class Arcade(commands.Cog):
         self.recent_trivia: list[str] = []
 
     async def add_points(self, uid: int, amount: int) -> int:
-        u = await self.bot.db.user(uid)
-        new = credit(u["points"], amount, self.bot.cfg["economy"]["max_balance"])
-        await self.bot.db.update_user(uid, points=new)
-        return new
+        from ..logic.shared_coins import SharedCoins, Vendor, CoinUnavailable
+        try:
+            _, paid = await SharedCoins(self.bot.db.path, Vendor(self.bot.guild_id)).action(uid, "reward")
+            return paid
+        except CoinUnavailable:
+            return 0
 
-    @property
-    def eco(self):
-        return self.bot.cfg["economy"]
-
-    @app_commands.command(description="Claim your free daily points")
-    async def daily(self, interaction: discord.Interaction):
-        u = await self.bot.db.user(interaction.user.id)
-        res = claim_daily(u["last_daily"], u["streak"], dt.date.today(), self.eco["daily"], self.eco["daily_streak_bonus"],
-                          self.eco["daily_streak_cap"])
-        if res is None:
-            await interaction.response.send_message("Already claimed today — come back tomorrow.", ephemeral=True)
-            return
-        amount, streak = res
-        await self.bot.db.update_user(interaction.user.id, last_daily=dt.date.today().isoformat(), streak=streak)
-        total = await self.add_points(interaction.user.id, amount)
-        await interaction.response.send_message(embed=embed("Daily points", f"+**{amount}** {self.eco['symbol']} "
-                                                            f"(streak {streak}) · balance **{total:,}**", "success"))
-
-    @app_commands.command(description="Your VIctory Points balance")
-    async def balance(self, interaction: discord.Interaction):
-        u = await self.bot.db.user(interaction.user.id)
-        await interaction.response.send_message(embed=embed(self.eco["currency"], f"**{u['points']:,}** {self.eco['symbol']}\n"
-                                                            "Free points for fun only — they can't be bought, traded or cashed out.",
-                                                            "light"), ephemeral=True)
-
-    @app_commands.command(description="Cosmetic badges you can unlock with points")
-    async def shop(self, interaction: discord.Interaction):
-        lines = [f"`{i['key']}` — **{i['name']}** · {i['price']:,} {self.eco['symbol']}" for i in self.eco["shop"]]
-        await interaction.response.send_message(embed=embed("Shop (cosmetic only)", "\n".join(lines) + "\n\nUse `/buy`. For functional hardware upgrades, see `/lab shop` (separate Lab Credits).", "light"),
-                                                ephemeral=True)
-
-    @app_commands.command(description="Unlock a cosmetic badge")
-    @app_commands.choices(item=[app_commands.Choice(name=i["name"], value=i["key"]) for i in SHOP])
-    async def buy(self, interaction: discord.Interaction, item: app_commands.Choice[str]):
-        spec = next(i for i in self.eco["shop"] if i["key"] == item.value)
-        u = await self.bot.db.user(interaction.user.id)
-        err = can_buy(u["points"], spec["price"], set(u["badges"]), spec["key"])
-        if err:
-            await interaction.response.send_message(err, ephemeral=True)
-            return
-        await self.bot.db.update_user(interaction.user.id, points=u["points"] - spec["price"], badges=u["badges"] + [spec["key"]])
-        await interaction.response.send_message(f"Unlocked **{spec['name']}** — it shows on your `/profile`.", ephemeral=True)
-
-    @app_commands.command(description="A quick trivia question (+points if right)")
+    @app_commands.command(description="A quick trivia question (bounded shared coin reward)")
     @app_commands.checks.cooldown(1, 20)
     async def trivia(self, interaction: discord.Interaction):
         q = pick_trivia(load_content("trivia.yaml")["questions"], self.recent_trivia)
@@ -281,73 +240,6 @@ class Arcade(commands.Cog):
             game = ConnectFour((interaction.user.id, opponent.id))
             await acc.response.edit_message(content=f"Connect Four — <@{game.current}>'s turn (🔴)\n{game.render()}",
                                             view=C4View(self, game))
-
-    # ---------------------------------------------------------------- casino games (free points only)
-    async def _stake(self, interaction: discord.Interaction, bet: int) -> bool:
-        a = self.bot.cfg["arcade"]
-        if not a.get("casino_enabled"):
-            await interaction.response.send_message("Casino games are switched off.", ephemeral=True)
-            return False
-        ch = interaction.channel.parent if isinstance(interaction.channel, discord.Thread) else interaction.channel
-        if base_name(getattr(ch, "name", "")) != a["casino_channel"]:
-            target = self.bot.channel(a["casino_channel"])
-            await interaction.response.send_message(f"Please play in {target.mention if target else '#' + a['casino_channel']}.",
-                                                    ephemeral=True)
-            return False
-        if not 1 <= bet <= a["casino_max_bet"]:
-            await interaction.response.send_message(f"Bet between 1 and {a['casino_max_bet']} points.", ephemeral=True)
-            return False
-        u = await self.bot.db.user(interaction.user.id)
-        if u["points"] < bet:
-            await interaction.response.send_message(f"You only have {u['points']} points. Get free points with /daily.", ephemeral=True)
-            return False
-        await self.bot.db.update_user(interaction.user.id, points=u["points"] - bet)   # reserve the stake
-        return True
-
-    @app_commands.command(description="Blackjack with free points (dealer stands on 17, blackjack pays 3:2)")
-    @app_commands.checks.cooldown(1, 5)
-    async def blackjack(self, interaction: discord.Interaction, bet: app_commands.Range[int, 1, 100000]):
-        if not await self._stake(interaction, bet):
-            return
-        game = Blackjack(bet)
-        view = BlackjackView(self, interaction.user.id, game)
-        if game.finished:   # natural blackjack on the deal
-            for c in view.children:
-                c.disabled = True
-            await self.add_points(interaction.user.id, game.payout() + bet)
-        await interaction.response.send_message(embed=view.render(), view=view)
-
-    @app_commands.command(description="Roulette with free points (European wheel, single zero)")
-    @app_commands.choices(bet_on=[app_commands.Choice(name=n, value=v) for n, v in (
-        ("Red (1:1)", "red"), ("Black (1:1)", "black"), ("Even (1:1)", "even"), ("Odd (1:1)", "odd"),
-        ("1-18 (1:1)", "low"), ("19-36 (1:1)", "high"), ("Single number (35:1)", "number"))])
-    @app_commands.checks.cooldown(1, 5)
-    async def roulette(self, interaction: discord.Interaction, bet: app_commands.Range[int, 1, 100000],
-                       bet_on: app_commands.Choice[str], number: app_commands.Range[int, 0, 36] | None = None):
-        if bet_on.value == "number" and number is None:
-            await interaction.response.send_message("Pick a number (0-36) for a single-number bet.", ephemeral=True)
-            return
-        if not await self._stake(interaction, bet):
-            return
-        result = roulette_spin()
-        net = roulette_payout(bet_on.value, number, result, bet)
-        total = await self.add_points(interaction.user.id, net + bet)
-        colour = "🟢" if result == 0 else ("🔴" if result in RED_NUMBERS else "⚫")
-        await interaction.response.send_message(embed=embed("🎡 Roulette", f"The ball lands on **{colour} {result}**.\n"
-                                                            f"Your bet: {bet_on.name}{f' on {number}' if number is not None and bet_on.value == 'number' else ''}\n"
-                                                            f"**{net:+} pts** · balance {total:,}", "primary"))
-
-    @app_commands.command(description="Slots with free points (paytable: /slots shows it)")
-    @app_commands.checks.cooldown(1, 5)
-    async def slots(self, interaction: discord.Interaction, bet: app_commands.Range[int, 1, 100000]):
-        if not await self._stake(interaction, bet):
-            return
-        reels = slots_spin()
-        net = slots_payout(reels, bet)
-        total = await self.add_points(interaction.user.id, net + bet)
-        table = " · ".join(f"{s}×3 = {m}×" for s, m in SLOT_PAYTABLE.items())
-        await interaction.response.send_message(embed=embed("🎰 Slots", f"**{' | '.join(reels)}**\n**{net:+} pts** · balance {total:,}\n\n"
-                                                            f"-# Pair = bet back · {table}", "primary"))
 
     @app_commands.command(description="Flip a coin (just for fun)")
     async def coinflip(self, interaction: discord.Interaction):

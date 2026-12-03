@@ -20,29 +20,27 @@ PUBLIC = {
         "tester": "Apply for Beta Tester",
     },
     "Community": {
-        "profile": "XP, points and badges", "rank": "Your XP rank",
-        "leaderboard": "XP or VP ranking", "thanks": "Recognize a helpful member",
+        "profile": "XP and badges", "rank": "Your XP rank",
+        "leaderboard": "XP ranking", "thanks": "Recognize a helpful member",
         "privacy": "Data use", "forgetme": "Delete your profile after confirmation",
         "ping": "Check bot responsiveness", "events": "Upcoming scheduled server events",
     },
     "Arcade and workshop": {
-        "daily": "Free VP", "balance": "VP balance", "shop": "VP cosmetic badges",
-        "buy": "Unlock a VP badge", "trivia": "Answer a quiz",
+        "trivia": "Answer a quiz",
         "tictactoe": "Challenge a member", "connect4": "Four-in-a-row game",
         "coinflip": "Coin toss without a wager", "dice": "Roll dice without a wager",
         "lab help": "Workshop rules", "lab work": "Fixed-reward jobs",
         "lab puzzle": "Solve a number sequence", "lab shop": "Functional hardware upgrades",
-        "lab buy": "Buy an upgrade", "lab inventory": "LC balance and equipment",
-        "lab leaderboard": "Lifetime LC ranking", "lab collect": "Collect fixed offline income",
+        "lab buy": "Buy an upgrade", "lab inventory": "Synchronize shared hardware",
+        "lab leaderboard": "Workshop activity", "lab collect": "Collect fixed offline income", "lab migrate": "Transfer legacy local balances once",
     },
 }
 WORKSHOP = (
-    "Lab Credits (LC) are separate from VP and UnbelievaBoat coins. "
-    "Complete up to three fixed-reward jobs per UTC day with /lab work, "
-    "or solve a number sequence with /lab puzzle. /lab shop shows nine GPU, CPU and SSD upgrades and six passive income assets; "
-    "/lab buy unlocks tiers in order. /lab inventory shows your gear and limits. "
-    "/lab leaderboard ranks lifetime earned LC. /lab collect settles fixed hourly LC (max 282/hour, up to 7 days); gear increases matching job rewards. "
-    "No wagering, transfer, cash value, paid access or real prizes. /lab help explains the rules."
+    "One spendable currency: UnbelievaBoat coins. Use its /item store and /item buy for purchases. "
+    "Gyuki Labs /lab migrate transfers old local balances once; /lab work and /lab puzzle earn shared coins. "
+    "/lab inventory synchronizes hardware, /lab collect settles offline income (max 282/hour, up to 7 days). "
+    "New assets begin accruing when first synchronized. /lab shop explains prices, /lab leaderboard shows lifetime activity, not a balance. "
+    "No real-money value, paid access, prizes or changes to casino odds. Shared features require the vendor connection and published catalog."
 )
 
 

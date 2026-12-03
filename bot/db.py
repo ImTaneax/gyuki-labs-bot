@@ -10,6 +10,7 @@ from typing import Any
 import aiosqlite
 
 from .logic.lab import SCHEMA as LAB_SCHEMA
+from .logic.shared_coins import SCHEMA as COIN_SCHEMA
 
 SCHEMA = """
 PRAGMA journal_mode=WAL;
@@ -67,7 +68,7 @@ class DB:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.conn = await aiosqlite.connect(self.path)
         self.conn.row_factory = aiosqlite.Row
-        await self.conn.executescript(SCHEMA + LAB_SCHEMA)
+        await self.conn.executescript(SCHEMA + LAB_SCHEMA + COIN_SCHEMA)
         await self.conn.commit()
 
     async def close(self) -> None:
@@ -135,6 +136,9 @@ class DB:
 
     async def delete_user_data(self, uid: int) -> None:
         """Right to erasure: remove a member's stored data (benchmarks are anonymised)."""
+        if await self.one("SELECT 1 FROM coin_journal WHERE uid=? AND status='pending'", uid):
+            raise ValueError("Unresolved shared coin transaction; contact staff")
+        await self.conn.execute("DELETE FROM coin_reward_limits WHERE uid=?", (uid,))
         await self.conn.execute("DELETE FROM lab_assets WHERE user_id=?", (uid,))
         await self.conn.execute("DELETE FROM lab_players WHERE user_id=?", (uid,))
         await self.conn.execute("DELETE FROM users WHERE user_id=?", (uid,))

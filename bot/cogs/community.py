@@ -111,7 +111,7 @@ class Community(commands.Cog):
         lines = [f"**{discord.utils.escape_markdown(e.name[:100])}** — <t:{int(e.start_time.timestamp())}:F>" for e in sorted(visible, key=lambda e:e.start_time)[:10]]
         await interaction.followup.send(embed=embed("Upcoming events", "\n".join(lines) or "No visible upcoming events. Check the native Events tab.", "light"), ephemeral=True)
 
-    @app_commands.command(description="Your level, points and badges")
+    @app_commands.command(description="Your level and badges")
     async def profile(self, interaction: discord.Interaction, member: discord.Member | None = None):
         m = member or interaction.user
         u = await self.bot.db.user(m.id)
@@ -121,7 +121,6 @@ class Community(commands.Cog):
         e = embed(f"{m.display_name}", color="primary")
         e.set_thumbnail(url=m.display_avatar.url)
         e.add_field(name=f"Level {lvl}", value=f"`{bar(cur, need)}` {cur}/{need} XP", inline=False)
-        e.add_field(name=self.bot.cfg["economy"]["currency"], value=f"{u['points']:,}", inline=True)
         e.add_field(name="Benchmarks", value=str(benches["n"]), inline=True)
         e.add_field(name="Bug reports", value=str(bugs["n"]), inline=True)
         recog = [r.name for r in getattr(m, "roles", []) if r.name in ("Contributor", "Trusted Tester", "Beta Tester", "Early Supporter")]
@@ -139,10 +138,10 @@ class Community(commands.Cog):
         e.set_thumbnail(url=m.display_avatar.url)
         await interaction.response.send_message(embed=e)
 
-    @app_commands.command(description="Top members by level or points")
-    @app_commands.choices(board=[app_commands.Choice(name="Level (XP)", value="xp"), app_commands.Choice(name="Points", value="points")])
+    @app_commands.command(description="Top members by XP level")
+    @app_commands.choices(board=[app_commands.Choice(name="Level (XP)", value="xp")])
     async def leaderboard(self, interaction: discord.Interaction, board: app_commands.Choice[str] | None = None):
-        col = board.value if board else "xp"
+        col = "xp"
         await interaction.response.send_message(embed=await self.leaderboard_embed(col))
 
     async def leaderboard_embed(self, col: str) -> discord.Embed:
@@ -220,8 +219,8 @@ class Community(commands.Cog):
             try:
                 from ..logic.lab import LabStore
                 rows = await LabStore(self.bot.db.path).leaderboard()
-                lab = embed("Workshop leaderboard", "\n".join(f"{i}. <@{uid}> — {earned:,} LC" for i, (uid, earned) in enumerate(rows, 1)) or "No entries yet.")
-                await ch.send(embeds=[await self.leaderboard_embed("xp"), await self.leaderboard_embed("points"), lab], allowed_mentions=discord.AllowedMentions.none())
+                lab = embed("Workshop leaderboard", "\n".join(f"{i}. <@{uid}> — {earned:,} earned" for i, (uid, earned) in enumerate(rows, 1)) or "No entries yet.")
+                await ch.send(embeds=[await self.leaderboard_embed("xp"), lab], allowed_mentions=discord.AllowedMentions.none())
             except Exception as exc:
                 log.warning("Weekly leaderboard failed (%s); next scheduled run remains active", type(exc).__name__)
 

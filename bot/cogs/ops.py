@@ -30,13 +30,13 @@ GUIDE_TARGETS = (
 
 PRIVACY = (
     "**What the Gyuki Labs bot stores**\n"
-    "• Your Discord user ID with your XP, points, daily streak and unlocked badges; Lab Credits, equipment, income assets, accrual timestamps and daily workshop/puzzle counts\n"
+    "• Your Discord user ID with your XP and badges; legacy balances pending migration, equipment, accrual timestamps, workshop activity and transaction journal\n"
     "• Tickets, bug reports and tester applications you submit (text you entered, sanitised)\n"
     "• Benchmark results you submit (hardware, settings, FPS)\n"
     "• Who thanked whom per day (to prevent abuse)\n\n"
     "**Not stored:** your messages (only checked in memory for spam/XP), IP addresses, e-mail, payment data.\n"
     "**Purpose:** community features of this server only. No selling or ads. Separate optional technical-report exports may be reviewed using AI-assisted diagnostics.\n"
-    "**Delete:** `/forgetme` removes your profile and Lab Workshop data; benchmark author links are removed. Tickets, moderation records, Discord messages, backups and Git history need a staff request.\n"
+    "**Delete:** `/forgetme` removes your profile and workshop data; shared vendor data and transaction reconciliation records require staff review; benchmark author links are removed. Tickets, moderation records, Discord messages, backups and Git history need a staff request.\n"
     "Questions: open a ticket. The optional GitHub reporting bridge has a separate consent and deletion process."
 )
 
@@ -125,7 +125,11 @@ class Ops(commands.Cog):
         if not confirm:
             await interaction.response.send_message("Run `/forgetme confirm:True` to delete your data. This can't be undone.", ephemeral=True)
             return
-        await self.bot.db.delete_user_data(interaction.user.id)
+        try:
+            await self.bot.db.delete_user_data(interaction.user.id)
+        except ValueError:
+            await interaction.response.send_message('A shared coin transaction needs reconciliation first. Contact staff privately.', ephemeral=True)
+            return
         await interaction.response.send_message("Your profile data was deleted.", ephemeral=True)
 
     async def status_embed(self) -> discord.Embed:

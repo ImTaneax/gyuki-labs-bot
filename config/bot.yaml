@@ -57,7 +57,7 @@ arcade:
   trivia_reward: 25
   game_reward: 20                # tic-tac-toe / connect four win
   # Casino-style games with free points only (cannot be bought, traded or cashed out).
-  casino_enabled: true
+  casino_enabled: false
   casino_channel: casino-games
   casino_max_bet: 500
 
