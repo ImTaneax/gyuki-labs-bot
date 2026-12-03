@@ -41,7 +41,7 @@ WORKSHOP = (
     "Complete up to three fixed-reward jobs per UTC day with /lab work, "
     "or solve a number sequence with /lab puzzle. /lab shop shows nine GPU, CPU and SSD upgrades and six passive income assets; "
     "/lab buy unlocks tiers in order. /lab inventory shows your gear and limits. "
-    "/lab leaderboard ranks lifetime earned LC. /lab collect settles fixed hourly LC (up to 7 days); gear increases matching job rewards. "
+    "/lab leaderboard ranks lifetime earned LC. /lab collect settles fixed hourly LC (max 117/hour, up to 7 days); gear increases matching job rewards. "
     "No wagering, transfer, cash value, paid access or real prizes. /lab help explains the rules."
 )
 
