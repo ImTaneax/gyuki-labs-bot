@@ -6,6 +6,7 @@ Bans are never automatic: the strongest automatic step is a timeout + escalation
 """
 from __future__ import annotations
 
+import asyncio
 import datetime as dt
 
 import discord
@@ -13,12 +14,32 @@ from discord import app_commands
 from discord.ext import commands
 
 from glinfra.sanitize import sanitize
+from glinfra.config import base_name
 
 from ..app import embed, staff_only
 from ..db import now
 
 # Graduated timeouts by number of cases in the last 30 days (1st, 2nd, 3rd+).
 LADDER_MINUTES = [10, 60, 24 * 60]
+
+
+
+# Cleanup is deliberately restricted to ordinary chat/arcade channels, never
+# support tickets, staff evidence, announcements, or other protected areas.
+CLEANUP_CHANNELS = {
+    "COMMUNITY": {"general", "off-topic", "memes", "media"},
+    "COMMUNITY ARCADE": {"casino-games", "arcade-chat", "minigames", "virtual-economy", "bot-commands"},
+    "INTERNATIONAL": {"english", "german", "french", "spanish", "portuguese"},
+}
+
+def cleanup_allowed(interaction, guild_id):
+    guild, channel = interaction.guild, interaction.channel
+    return bool(guild and guild.id == guild_id and interaction.user.id == guild.owner_id
+                and isinstance(channel, discord.TextChannel) and channel.category
+                and base_name(channel.name) in CLEANUP_CHANNELS.get(channel.category.name, set()))
+
+def cleanup_match(message, author_id=None):
+    return not message.pinned and (author_id is None or message.author.id == author_id)
 
 
 class AppealReview(discord.ui.View):
@@ -63,6 +84,7 @@ class Moderation(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         bot.add_view(AppealReview(self))
+        self.cleanup_lock = asyncio.Lock()
 
     # ---------------------------------------------------------------- core API used by other cogs
     async def open_case(self, user: discord.abc.User, rule: str, reason: str, evidence: str, action: str,
@@ -118,6 +140,93 @@ class Moderation(commands.Cog):
             await ch.send(embed=e, view=BanView(member.id))
 
     # ---------------------------------------------------------------- commands
+
+    @app_commands.command(name="clear", description="Owner only: clean messages from this chat, preserving pins")
+    @app_commands.guild_only()
+    @app_commands.default_permissions(administrator=True)
+    @app_commands.describe(amount="Number to remove (1–100); omit with all_messages",
+                           all_messages="Clear existing unpinned messages, max 1000 per run",
+                           author="Optional author filter (including a bot)",
+                           confirm="Required for deletion; false previews only")
+    async def clear(self, interaction: discord.Interaction,
+                    amount: app_commands.Range[int, 1, 100] | None = None,
+                    all_messages: bool = False, author: discord.Member | None = None,
+                    confirm: bool = False):
+        if not cleanup_allowed(interaction, self.bot.guild_id):
+            await interaction.response.send_message("Server owner only, in supported community chats.", ephemeral=True)
+            return
+        if all_messages == (amount is not None):
+            await interaction.response.send_message("Choose either an amount or all_messages, not both.", ephemeral=True)
+            return
+        ch = interaction.channel
+        permissions = ch.permissions_for(interaction.guild.me)
+        if not (permissions.view_channel and permissions.read_message_history and permissions.manage_messages):
+            await interaction.response.send_message("Bot lacks channel history or Manage Messages permission.", ephemeral=True)
+            return
+        if self.cleanup_lock.locked():
+            await interaction.response.send_message("Another cleanup is running.", ephemeral=True)
+            return
+        await interaction.response.defer(ephemeral=True, thinking=True)
+        async with self.cleanup_lock:
+            if not cleanup_allowed(interaction, self.bot.guild_id):
+                await interaction.followup.send("Cleanup no longer authorized.", ephemeral=True)
+                return
+            author_id = author.id if author else None
+            limit = 1000 if all_messages else amount
+            chosen = []
+            scanned = 0
+            try:
+                async for message in ch.history(limit=5000, before=interaction.created_at):
+                    scanned += 1
+                    if cleanup_match(message, author_id):
+                        chosen.append(message)
+                        if len(chosen) > limit:
+                            break
+            except discord.HTTPException:
+                await interaction.followup.send("Could not read history; nothing deleted.", ephemeral=True)
+                return
+            more = len(chosen) > limit or scanned >= 5000
+            chosen = chosen[:limit]
+            if not confirm:
+                await interaction.followup.send(
+                    f"Preview: {len(chosen)} messages eligible. Pins preserved. "
+                    f"{'More history may remain. ' if more else ''}"
+                    "Repeat with confirm:true to delete permanently.", ephemeral=True)
+                return
+            deleted = 0
+            # Recheck each selected message before deletion, preserving new pins.
+            # Use bulk deletion only for recent messages; older messages individually.
+            try:
+                cutoff = discord.utils.utcnow() - dt.timedelta(days=13, hours=23)
+                for start in range(0, len(chosen), 100):
+                    if not cleanup_allowed(interaction, self.bot.guild_id):
+                        break
+                    recent = []
+                    for original in chosen[start:start + 100]:
+                        try:
+                            message = await ch.fetch_message(original.id)
+                        except discord.NotFound:
+                            continue
+                        if not cleanup_match(message, author_id):
+                            continue
+                        if message.created_at > cutoff:
+                            recent.append(message)
+                        else:
+                            await message.delete()
+                            deleted += 1
+                    if len(recent) == 1:
+                        await recent[0].delete()
+                        deleted += 1
+                    elif recent:
+                        await ch.delete_messages(recent, reason="Owner-confirmed community cleanup")
+                        deleted += len(recent)
+            except discord.HTTPException:
+                await interaction.followup.send(f"Cleanup interrupted; {deleted} deletions confirmed. Inspect before retrying.", ephemeral=True)
+                return
+            await interaction.followup.send(
+                f"Deleted {deleted} messages. Pinned messages preserved. "
+                f"{'More history may remain; run again if needed.' if more else ''}", ephemeral=True)
+
     @app_commands.command(description="Appeal a moderation decision")
     async def appeal(self, interaction: discord.Interaction, case: int, explanation: app_commands.Range[str, 10, 1000]):
         row = await self.bot.db.one("SELECT * FROM cases WHERE id=?", case)
