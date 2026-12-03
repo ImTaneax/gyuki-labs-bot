@@ -163,6 +163,9 @@ templates:
     "@bot":      {allow: [view_channel, send_messages, embed_links, attach_files, manage_messages]}
     "Community Manager": {allow: [send_messages]}
     "Lead Developer":    {allow: [send_messages]}
+  coffee_support:
+    "@everyone": {allow: [view_channel, read_message_history], deny: [send_messages, send_messages_in_threads, create_public_threads, create_private_threads, add_reactions, send_polls, use_application_commands, use_external_apps, send_voice_messages]}
+    "@bot": {allow: [view_channel, read_message_history, send_messages, embed_links]}
   read_only_react:
     "@everyone": {deny: [send_messages, create_public_threads, create_private_threads, send_polls]}
     "@bot":      {allow: [view_channel, send_messages, embed_links, attach_files, manage_messages]}
@@ -225,6 +228,7 @@ categories:
       - {name: "choose-your-roles",type: text,         template: bot_panel,       topic: "Pick hardware, language and notification roles."}
       - {name: "server-guide",     type: text,         template: read_only,       topic: "Where to find what."}
       - {name: "official-links",   type: text,         template: read_only,       topic: "The only official links. Anything else is not from us."}
+      - {name: "buy-me-a-coffee", type: text, template: coffee_support, topic: "Optional support for Gyuki Labs: https://buymeacoffee.com/stevenkalkk"}
 
   - name: "VICTORY PROJECT"
     channels:
@@ -526,6 +530,7 @@ channel_emojis:
   choose-your-roles: "🎭"
   server-guide: "🧭"
   official-links: "🔗"
+  buy-me-a-coffee: "☕"
   releases: "🚀"
   changelog: "📝"
   development-progress: "📈"

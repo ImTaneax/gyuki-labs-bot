@@ -47,3 +47,5 @@ incident-reports: {t: "Incident reports", d: "Write down security incidents: wha
 release-management: {t: "Release management", d: "Plan releases. Public announcement happens automatically when the GitHub release is published (not pre-releases)."}
 private-testing: {t: "Private testing", d: "Developers and Trusted Testers only. Nothing from here is public."}
 owner-panel: {t: "Owner panel", d: "Owner/Administrator only. Server setup notes: docs/SETUP.md in the community repository."}
+
+buy-me-a-coffee: {t: "Support Gyuki Labs", d: "**Enjoy our projects?** You can voluntarily support our independent development, testing and community tools through Buy Me a Coffee.\n\n[**Buy Me a Coffee — Gyuki Labs**](https://buymeacoffee.com/stevenkalkk)\n\nSupport is completely optional. No payment is required to access our public open-source projects, updates or community support. Please use only the official link above.\n\nThank you for supporting our work!\n*Research. Develop. Optimize.*"}
