@@ -145,8 +145,8 @@ class Ops(commands.Cog):
         if feeds:
             entries = [f"{k}: {v}" for k, v in feeds.health.items()]
             e.add_field(name="Feed checks", value="\n".join(entries)[:1024] or "Not checked yet", inline=False)
-        pending = await db.one("SELECT COUNT(*) AS n FROM coin_journal WHERE status=\'pending\'")
-        e.add_field(name="Shared coin reconciliation", value=f"{pending[\'n\']} pending payouts", inline=False)
+        pending = await db.one("SELECT COUNT(*) AS n FROM coin_journal WHERE status='pending'")
+        e.add_field(name="Shared coin reconciliation", value=f"{pending['n']} pending payouts", inline=False)
         e.add_field(name="Local backup", value=self.backup_status, inline=False)
         e.add_field(name="Uptime", value=f"{up // 3600} h {up % 3600 // 60} min")
         e.add_field(name="Python / discord.py", value=f"{platform.python_version()} / {discord.__version__}")
