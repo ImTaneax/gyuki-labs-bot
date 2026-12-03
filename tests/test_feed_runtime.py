@@ -8,10 +8,13 @@ from bot.cogs.feeds import Feeds
 def test_source_failure_isolated():
     async def scenario():
         f = object.__new__(Feeds)
+        f.health = {}
         bad = AsyncMock(side_effect=RuntimeError("remote failure"))
         good = AsyncMock()
         assert await f._isolated("test", bad) is False
+        assert f.health["test"].startswith("FAILED (RuntimeError)")
         assert await f._isolated("test", good) is True
+        assert f.health["test"].startswith("OK")
         good.assert_awaited_once()
     asyncio.run(scenario())
 
@@ -19,6 +22,7 @@ def test_source_failure_isolated():
 def test_release_state_not_advanced_when_post_fails():
     async def scenario():
         f = object.__new__(Feeds)
+        f.health = {}
         f.get = AsyncMock(return_value=[{"id": 2, "tag_name": "v2", "html_url": "https://github.com/a/b/releases/tag/v2"}])
         f.state = AsyncMock(return_value=["1"])
         f.save = AsyncMock()
@@ -31,6 +35,7 @@ def test_release_state_not_advanced_when_post_fails():
 def test_release_promoted_after_empty_stable_baseline():
     async def scenario():
         f = object.__new__(Feeds)
+        f.health = {}
         f.get = AsyncMock(return_value=[{"id": 2, "tag_name": "v2", "html_url": "https://github.com/a/b/releases/tag/v2"}])
         f.state = AsyncMock(return_value=[])
         f.save = AsyncMock()
@@ -45,6 +50,7 @@ def test_release_promoted_after_empty_stable_baseline():
 def test_own_release_never_falls_back_to_other_channel():
     async def scenario():
         f = object.__new__(Feeds)
+        f.health = {}
         f.bot = SimpleNamespace(channel=lambda key: None)
         f.cfg = {}
         assert await f._isolated("release", f.send, "releases", SimpleNamespace(url="https://github.com/a/b"), own_release=True) is False
