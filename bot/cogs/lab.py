@@ -4,7 +4,7 @@ from discord import app_commands
 from discord.ext import commands
 from glinfra.config import base_name
 from ..app import embed
-from ..logic.lab import BY_KEY, GEAR, ASSETS, ASSET_BY_KEY, OFFLINE_HOURS, JOBS, JOB_LIMIT, PUZZLE_LIMIT, LabStore, day_key, puzzle
+from ..logic.lab import BY_KEY, GEAR, ASSETS, ASSET_BY_KEY, payback_hours, OFFLINE_HOURS, JOBS, JOB_LIMIT, PUZZLE_LIMIT, LabStore, day_key, puzzle
 
 
 class Lab(commands.Cog):
@@ -65,7 +65,7 @@ class Lab(commands.Cog):
                     lines.append(f"**{g.name}** — {g.price:,} LC · +{g.bonus} LC/job{owned}")
             e.add_field(name=label, value="\n".join(lines), inline=False)
         for slot, label in (("node", "Compute assets · passive"), ("storage", "Storage assets · passive")):
-            lines = [f"**{a.name}** — {a.price:,} LC · {a.bonus} LC/hour" + (" · owned" if row["assets"].get(slot, 0) >= a.level else "") for a in ASSETS if a.slot == slot]
+            lines = [f"**{a.name}** — {a.price:,} LC · {a.bonus} LC/hour · upgrade payback ~{payback_hours(a):.0f}h" + (" · owned" if row["assets"].get(slot, 0) >= a.level else "") for a in ASSETS if a.slot == slot]
             e.add_field(name=label, value="\n".join(lines), inline=False)
         e.add_field(name="Buy", value=f"Use /lab buy. Passive earnings: {row['income_hour']} LC/hour, up to 7 days offline. Collected automatically on Lab actions or /lab collect.", inline=False)
         await interaction.followup.send(embed=e, ephemeral=True)
@@ -78,7 +78,7 @@ class Lab(commands.Cog):
         await interaction.response.defer(ephemeral=True)
         error, total = await self.store.buy(interaction.user.id, item.value)
         g = BY_KEY.get(item.value) or ASSET_BY_KEY[item.value]
-        benefit = f"{g.bonus} LC/hour (fixed)" if item.value in ASSET_BY_KEY else f"+{g.bonus} LC for each matching job"
+        benefit = f"{g.bonus} LC/hour (fixed; upgrade payback ~{payback_hours(g):.0f}h)" if item.value in ASSET_BY_KEY else f"+{g.bonus} LC for each matching job"
         text = error or f"Unlocked **{g.name}**: {benefit}. Balance: {total:,} LC."
         await interaction.followup.send(text, ephemeral=True)
 
