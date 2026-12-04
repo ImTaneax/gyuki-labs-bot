@@ -27,9 +27,9 @@ def safe_role(guild):
     # Guard the private staff category and its children, plus private ticket channels.
     for ch in guild.channels:
         category = getattr(ch, "category", None)
-        protected = (base_name(ch.name).casefold() == "private-staff"
-                     or (category and base_name(category.name).casefold() == "private-staff")
-                     or base_name(ch.name).casefold().startswith("ticket-"))
+        protected = (base_name(ch.name).casefold().replace(" ", "-") == "private-staff"
+                     or (category and base_name(category.name).casefold().replace(" ", "-") == "private-staff")
+                     or base_name(ch.name).casefold().replace(" ", "-").startswith("ticket-"))
         if protected and ch.permissions_for(role).view_channel:
             return None
     return role

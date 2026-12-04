@@ -31,7 +31,7 @@ def test_verification_safety():
     r.permissions.value = 8
     assert safe_role(g) is None
     r.permissions.value = 0
-    g.channels = [NS(name="private-staff", category=None, permissions_for=lambda role: NS(view_channel=True))]
+    g.channels = [NS(name="PRIVATE STAFF", category=None, permissions_for=lambda role: NS(view_channel=True))]
     assert safe_role(g) is None
     g.channels = []
     g.roles.append(Role())
